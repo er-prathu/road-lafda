@@ -68,6 +68,7 @@ Events are queued during a tick and delivered at its end, so listeners never cha
 | `vehicle.impact` | speedChange, severity, zone, x, z (vehicle and other kind added with traffic) | 0 |
 | `vehicle.airborne` | duration, height | 0 |
 | `vehicle.recovered` | x, z | 0 |
+| `vehicle.damaged` | zone, stage | 1 |
 | `vehicle.stuck` | vehicle | 1 |
 | `vehicle.drift` | phase (start/end), duration, angle | 1 |
 | `vehicle.nitro` | phase | 1 |

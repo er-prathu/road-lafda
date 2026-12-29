@@ -22,7 +22,11 @@ npm run dev
 
 Open http://localhost:5173 to drive, or http://localhost:5173/map.html for the Panvel map.
 
-**Driving:** WASD or arrows; Space handbrake; hold R to recover; C camera; F1 tuning panel. A gamepad works too.
+**Driving:** WASD or arrows; Space handbrake; Shift nitro; hold R to recover; B repair; C camera; M sound; F1 tuning panel. A gamepad works too.
+
+**Phone controls:** arrows or a slider on the left; drift, nitro, brake and gas on the right. Slide your thumb from gas to nitro or drift. Stop and keep holding brake to reverse. The pause button has repair, sound, steering mode and auto acceleration.
+
+**On a phone (same Wi-Fi):** run `npm run dev -- --host` and open the "Network" address. `?touch` shows the touch controls on a PC, `?tier=low` locks a quality tier, and `?stress` runs the mobile budget scene.
 
 **Map:** drag to pan; scroll or pinch to zoom; click a road to inspect it. With the map focused: arrow keys pan, `+`/`-` zoom, `0` shows the whole map.
 

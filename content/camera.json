@@ -10,5 +10,6 @@
   "pullInTime": 0.05,
   "easeOutTime": 0.4,
   "radius": 0.3,
-  "shake": 0.25
+  "shake": 0.25,
+  "nitroFov": 5
 }

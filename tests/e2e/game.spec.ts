@@ -23,3 +23,24 @@ test("drives the car with the keyboard and opens the tuning panel", async ({ pag
   await expect(page.locator(".panel pre")).toContainText("fps");
   expect(errors).toEqual([]);
 });
+
+test("builds the budget stress scene", async ({ page }) => {
+  await page.goto("/?stress");
+  await expect(page.locator(".stress")).toContainText("average", { timeout: 30_000 });
+});
+
+test("compares two saved presets without naming them until revealed", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#speed").waitFor();
+  await page.keyboard.press("F1");
+  for (const name of ["soft", "stiff"]) {
+    await page.getByPlaceholder("Preset name").fill(name);
+    await page.getByRole("button", { name: "Save" }).click();
+  }
+  await page.getByRole("button", { name: "Blind test" }).click();
+  await expect(page.locator(".panel p")).toHaveText("Driving X");
+  await page.getByRole("button", { name: "Y", exact: true }).click();
+  await expect(page.locator(".panel p")).toHaveText("Driving Y");
+  await page.getByRole("button", { name: "Reveal" }).click();
+  await expect(page.locator(".panel p")).toHaveText(/^X = (soft|stiff), Y = (soft|stiff)$/);
+});

@@ -29,5 +29,11 @@ Newest last. Don't delete entries. To reverse one, add a new entry and start the
 | D-021 | 2026-12-29 | Vehicle uses continuous forces and reads all wheel velocities first | Impulses caused false velocity and slope creep; sequential reads pulled the car sideways | AI vehicles must follow the same pattern |
 | D-022 | 2026-12-29 | The game is `index.html`; the map preview is `map.html` | Both stay usable | Preview code is not in the game bundle |
 | D-023 | 2026-12-29 | Handbrake test turns in, straightens the wheels, then pulls; also compares with no handbrake | With steering held, front slip includes the steer angle, so the old scenario did not measure rear slide | The pass condition (rear slip above front) is unchanged |
+| D-024 | 2026-12-29 | Drift hold is a damped controller toward a steering-set angle, and counter-steer acts from 12 degrees | A fixed push spins the car with a keyboard held into the turn | Values are in `hatchback.json` under `drift` |
+| D-025 | 2026-12-29 | B repairs damage on the test track | There is no garage yet | Removed or moved when the garage arrives |
+| D-026 | 2026-12-29 | Touch screens start on the Mobile tier, others on High; frame rate then adjusts scale and shadows | Simpler than a startup benchmark for two known devices | Add the benchmark before release |
+| D-027 | 2026-12-29 | Test the iPhone over the local network first | HTTPS preview means publishing the game | Ask before hosting |
+| D-028 | 2026-12-29 | Phone controls: captured pads with slide-between-buttons; gas carries into nitro and drift; brake overrides | Two-thumb play | Rules in `ui/touch/controls.ts`, values in `content/touch.json` |
+| D-029 | 2026-12-29 | Phone reverse takes about 0.5 s, done in the touch layer | The gearbox and keyboard behaviour stay unchanged | Keyboard still reverses after 0.25 s |
 
 D-009 to D-012 were chosen on the user's behalf. The user was told and can change them.

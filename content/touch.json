@@ -1,0 +1,8 @@
+{
+  "riseSeconds": 0.22,
+  "sliderRiseSeconds": 0.08,
+  "returnSeconds": 0.14,
+  "slowSteerKmh": 120,
+  "reverseHoldSeconds": 0.25,
+  "sliderRangePx": 70
+}

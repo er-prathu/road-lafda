@@ -1,0 +1,64 @@
+.touch {
+  --key: clamp(68px, 19vmin, 84px);
+  --arrow: clamp(72px, 21vmin, 90px);
+  --edge-left: max(14px, env(safe-area-inset-left));
+  --edge-right: max(14px, env(safe-area-inset-right));
+  --edge-bottom: max(12px, env(safe-area-inset-bottom));
+  --edge-top: max(10px, env(safe-area-inset-top));
+  position: absolute; inset: 0; pointer-events: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.touch [hidden] { display: none !important; }
+.touch button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 0; color: #fff; font: 600 10px system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  background: linear-gradient(#2a313d99, #0b0e1499); border: 1px solid #ffffff38; border-radius: 20px;
+  box-shadow: inset 0 1px 0 #ffffff1f, 0 4px 14px #0004; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease-out, box-shadow 0.12s, background-color 0.12s, border-color 0.12s;
+}
+.touch svg { width: 45%; height: 45%; pointer-events: none; }
+.touch button > * { pointer-events: none; }
+.touch button.down, .touch .icon:active, .touch .slider:active {
+  transform: scale(0.94); border-color: #fff; background: #ffffff33;
+  box-shadow: 0 0 18px var(--glow, #ffffff66), inset 0 0 14px var(--glow, #ffffff44);
+}
+
+.touch .steering, .touch .pedals, .touch .system { position: absolute; pointer-events: auto; touch-action: none; }
+.touch .arrows { display: flex; gap: 10px; left: var(--edge-left); bottom: var(--edge-bottom); }
+.touch .arrows .key { width: var(--arrow); height: var(--arrow); }
+.touch .slider { position: absolute; left: var(--edge-left); bottom: var(--edge-bottom); width: 200px; height: var(--arrow); }
+.touch .slider svg { width: 70%; opacity: 0.55; }
+.touch .knob { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: #ffffffaa; }
+
+/* Drift and brake on the left, nitro and gas on the right. */
+.touch .pedals {
+  display: grid; grid-template-columns: repeat(2, var(--key)); grid-auto-rows: var(--key); gap: 10px;
+  right: var(--edge-right); bottom: var(--edge-bottom);
+}
+.touch .pedals .key { width: 100%; height: 100%; }
+.touch .gas { --glow: #2fe06b; border-color: #2fe06baa; background: linear-gradient(#1f9d4f99, #0d4f27aa); }
+.touch .brake { --glow: #ff4d4d; border-color: #ff5a5aaa; background: linear-gradient(#b0303099, #5a1414aa); }
+.touch .nitro { --glow: #3aa8ff; border-color: #3aa8ff77; }
+.touch .drift { --glow: #ffc247; border-color: #ffc24777; }
+
+.touch .system { display: flex; gap: 10px; left: var(--edge-left); top: var(--edge-top); }
+.touch .system button { position: relative; overflow: hidden; width: 46px; height: 46px; border-radius: 50%; }
+.touch .system svg { width: 52%; height: 52%; position: relative; }
+/* Fills over the second it takes to recover. */
+.touch .recover::before {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 0; background: #ffc247aa; transition: height 0.1s;
+}
+.touch .recover.down::before { height: 100%; transition: height 1s linear; }
+
+.touch .menu {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: #05070bb0; pointer-events: auto; overflow: auto;
+}
+.touch .card { display: grid; gap: 8px; width: min(300px, 80vw); max-height: 100%; overflow: auto; padding: 10px 0; }
+.touch .card h2 { margin: 0; text-align: center; font-size: 18px; }
+.touch .card button { min-height: 44px; border-radius: 12px; font-size: 13px; }
+
+@media (max-height: 420px) {
+  .touch .card { grid-template-columns: 1fr 1fr; width: min(460px, 80vw); }
+  .touch .card h2 { grid-column: 1 / -1; }
+}

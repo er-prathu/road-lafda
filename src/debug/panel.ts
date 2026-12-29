@@ -130,12 +130,39 @@ export function createPanel(container: HTMLElement, groups: Record<string, objec
     list,
   );
 
-  root.append(stats, buttons, status);
+  // Blind comparison: two saved presets load as X and Y, in random order, until revealed.
+  const blind = document.createElement("div");
+  let hidden: [string, string] | null = null;
+  const pick = (i: 0 | 1) => {
+    if (!hidden) return;
+    assignNumbers(groups, readPresets()[hidden[i]]);
+    refreshAll();
+    sliderGroups.hidden = true;
+    status.textContent = `Driving ${"XY"[i]}`;
+  };
+  const sliderGroups = document.createElement("div");
+  blind.append(
+    button("Blind test", () => {
+      const names = Object.keys(readPresets()).sort(() => Math.random() - 0.5);
+      if (names.length < 2) return void (status.textContent = "Save two presets first");
+      hidden = [names[0]!, names[1]!];
+      pick(0);
+    }),
+    button("X", () => pick(0)),
+    button("Y", () => pick(1)),
+    button("Reveal", () => {
+      if (!hidden) return;
+      status.textContent = `X = ${hidden[0]}, Y = ${hidden[1]}`;
+      sliderGroups.hidden = false;
+    }),
+  );
+
+  root.append(stats, buttons, blind, status, sliderGroups);
   for (const [title, tree] of Object.entries(groups)) {
     const group = document.createElement("details");
     group.open = title === "vehicle";
     group.append(Object.assign(document.createElement("summary"), { textContent: title }), ...section(title, tree as Tree));
-    root.append(group);
+    sliderGroups.append(group);
   }
   container.append(root);
 

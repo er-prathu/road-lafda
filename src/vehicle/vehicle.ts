@@ -4,7 +4,11 @@ import {
   add, addScaled, clamp, copy, cross, DEG, dot, lerp, normalize, quat, quatFromYaw, rotate, set, sub, vec3, type Vec3,
 } from "../core/math";
 import { GROUP, SURFACES, type Physics, type RayHit } from "../physics/world";
+import { applyHit, powerScale } from "./damage";
+import { DriftTracker, holdTorque } from "./drift";
 import { Drivetrain } from "./drivetrain";
+import { Nitro } from "./nitro";
+import { Recovery } from "./recovery";
 import { suspensionLoad } from "./suspension";
 import { gripScale, sideCurve } from "./tyre";
 import type { DriveInput, VehicleConfig, VehicleEvents, VehicleState, WheelState } from "./types";
@@ -25,9 +29,9 @@ export class Vehicle {
   private steer = 0;
   private handbrakeGrip = 1;
   private hits: RayHit[] = [0, 1, 2, 3].map(() => ({ distance: 0, normal: vec3(), surface: SURFACES.asphalt }));
-  private safe: Pose;
-  private safeTimer = 0;
-  private recoverHeld = 0;
+  private drift = new DriftTracker();
+  private nitro = new Nitro();
+  private recovery: Recovery;
   private airTime = 0;
   private airStartY = 0;
   private airPeakY = 0;
@@ -75,10 +79,11 @@ export class Vehicle {
     this.state = {
       position: vec3(), rotation: quat(), velocity: vec3(), angularVelocity: vec3(),
       speed: 0, rpm: config.drive.idleRpm, gear: 1, airborne: false,
+      slip: 0, drifting: false, nitro: 1, boosting: false, damage: { front: 0, rear: 0, left: 0, right: 0 }, stuck: false,
       wheels: [0, 1, 2, 3].map((): WheelState =>
         ({ contact: false, compression: 0, load: 0, slipAngle: 0, steer: 0, spin: 0, surfaceGrip: 1 })),
     };
-    this.safe = { ...spawn };
+    this.recovery = new Recovery(spawn);
     this.applyConfig();
     this.reset(spawn);
   }
@@ -105,9 +110,19 @@ export class Vehicle {
     this.handbrakeGrip = 1;
     this.airTime = 0;
     this.impactCooldown = 0.5;
+    this.drift.reset();
+    this.state.drifting = this.state.boosting = this.state.stuck = false;
+    this.state.slip = 0;
     this.teleports++;
     set(this.before, 0, 0, 0);
     this.readState();
+  }
+
+  /** Clears damage and refills nitro. */
+  repair(): void {
+    const d = this.state.damage;
+    d.front = d.rear = d.left = d.right = 0;
+    this.nitro.tank = this.state.nitro = 1;
   }
 
   private readState(): void {
@@ -140,10 +155,26 @@ export class Vehicle {
     const rate = dt / (returning ? c.steering.returnTime : c.steering.turnInTime);
     this.steer += clamp(target - this.steer, -rate, rate);
     const speedShare = clamp((Math.abs(s.speed) * 3.6) / c.steering.minDegSpeedKmh, 0, 1);
-    const steerAngle = this.steer * lerp(c.steering.maxDeg, c.steering.minDeg, speedShare) * DEG;
+    let steerAngle = this.steer * lerp(c.steering.maxDeg, c.steering.minDeg, speedShare) * DEG;
 
-    const driveForce = this.drivetrain.update(s.speed, input.throttle, input.brake, dt);
+    // Body slip, and counter-steer help once the car is properly sideways.
+    const sideways = dot(s.velocity, this.right);
+    const slip = Math.hypot(s.speed, sideways) > 3 && s.speed > 0 ? Math.atan2(sideways, s.speed) : 0;
+    const slipRate = (slip - s.slip) / dt;
+    s.slip = slip;
+    // Assists start with the angle, not with the slower "drifting" state, so a flick is caught in time.
+    const sliding = Math.abs(slip) > c.drift.startDeg * DEG && Math.abs(s.speed) * 3.6 > c.drift.minSpeedKmh;
+    if (sliding || s.drifting) {
+      steerAngle = clamp(steerAngle + c.drift.counterSteer * s.slip, -c.steering.maxDeg * DEG, c.steering.maxDeg * DEG);
+    }
+
+    let driveForce = this.drivetrain.update(s.speed, input.throttle, input.brake, dt);
     const reversing = this.drivetrain.reversing;
+    const wasBoosting = s.boosting;
+    s.boosting = this.nitro.update(c.nitro, input.nitro && !reversing && input.throttle > 0, s.drifting, dt);
+    s.nitro = this.nitro.tank;
+    if (s.boosting !== wasBoosting) this.events.emit("vehicle.nitro", { phase: s.boosting ? "start" : "end" });
+    driveForce *= powerScale(c.damage, s.damage) * (s.boosting ? 1 + c.nitro.boost : 1);
     const brakePedal = reversing ? input.throttle : input.brake;
     s.gear = this.drivetrain.gear;
     s.rpm = this.drivetrain.rpm;
@@ -222,7 +253,7 @@ export class Vehicle {
 
       wheel.slipAngle = Math.atan2(vSide, Math.max(Math.abs(vForward), 1));
       const limit = c.tyres.grip * hit.surface.grip * wheel.load;
-      let side = -Math.sign(vSide) * sideCurve(c.tyres, wheel.slipAngle) * limit * (front ? 1 : this.handbrakeGrip);
+      let side = -Math.sign(vSide) * sideCurve(c.tyres, wheel.slipAngle) * limit * (front ? 1 : this.handbrakeGrip * (s.drifting && input.throttle > 0.5 ? c.drift.rearGrip : 1));
       // Never reverse sideways motion within one tick; two wheels share each axle.
       const stop = (0.5 * this.effectiveMass(this.point, this.wSide) * Math.abs(vSide)) / dt;
       side = clamp(side, -stop, stop);
@@ -240,10 +271,10 @@ export class Vehicle {
       this.apply(this.wSide, side * k, this.point);
     }
 
-    this.applyBodyForces(input, grounded);
+    this.applyBodyForces(input, grounded, sliding || s.drifting ? holdTorque(c.drift, slip, slipRate, this.steer) : 0);
   }
 
-  private applyBodyForces(input: DriveInput, grounded: number): void {
+  private applyBodyForces(input: DriveInput, grounded: number, assist: number): void {
     const c = this.config;
     const s = this.state;
     const speed = Math.hypot(s.velocity.x, s.velocity.y, s.velocity.z);
@@ -253,6 +284,7 @@ export class Vehicle {
     if (grounded > 0 && speed * 3.6 > 80 && Math.abs(this.steer) < 0.15) {
       this.body.addTorque(scale3(this.force, this.up, -dot(s.angularVelocity, this.up) * c.aero.yawDamping), true);
     }
+    if (assist !== 0 && grounded > 0) this.body.addTorque(scale3(this.force, this.up, assist), true);
     if (grounded === 0) {
       const pitch = (input.brake - input.throttle) * c.aero.airControl;
       this.body.addTorque(scale3(this.force, this.right, pitch), true);
@@ -289,11 +321,14 @@ export class Vehicle {
     this.impactCooldown = Math.max(0, this.impactCooldown - dt);
     set(this.tmp, s.velocity.x - this.before.x, 0, s.velocity.z - this.before.z);
     const change = Math.hypot(this.tmp.x, this.tmp.z);
-    if (change > 2 && this.impactCooldown === 0) {
+    const c = this.config;
+    if (change > c.damage.minHit && this.impactCooldown === 0) {
       rotate(this.right, s.rotation, 1, 0, 0);
       const along = dot(this.tmp, this.fwd), across = dot(this.tmp, this.right);
       // The push points away from the side that was hit.
       const zone = Math.abs(along) > Math.abs(across) ? (along < 0 ? "front" : "rear") : across < 0 ? "right" : "left";
+      const stage = applyHit(c.damage, s.damage, zone, change);
+      if (stage !== null) this.events.emit("vehicle.damaged", { zone, stage });
       this.events.emit("vehicle.impact",
         { speedChange: change, severity: clamp((change - 2) / 9, 0, 1), zone, x: s.position.x, z: s.position.z });
       this.impactCooldown = 0.5;
@@ -310,21 +345,22 @@ export class Vehicle {
       this.airTime = 0;
     }
 
-    this.safeTimer += dt;
-    if (this.safeTimer >= 1 && this.up.y > 0.95 && s.wheels.every((w) => w.contact)) {
-      this.safeTimer = 0;
-      this.safe.x = s.position.x;
-      this.safe.y = s.position.y;
-      this.safe.z = s.position.z;
-      this.safe.yaw = Math.atan2(-this.fwd.x, -this.fwd.z);
-    }
-    this.recoverHeld = input.recover ? this.recoverHeld + dt : 0;
-    if (this.recoverHeld >= 1) {
-      this.recoverHeld = -Infinity; // once per press
-      this.safe.y += 0.3;
-      this.reset(this.safe);
-      this.safe.y -= 0.3;
-      this.events.emit("vehicle.recovered", { x: this.safe.x, z: this.safe.z });
+    const drift = this.drift.update(c.drift, s.slip, Math.hypot(s.velocity.x, s.velocity.z), s.airborne, dt);
+    s.drifting = this.drift.active;
+    if (drift) this.events.emit("vehicle.drift", { phase: drift, duration: this.drift.duration, angle: this.drift.peak });
+
+    const grounded = s.wheels.every((w) => w.contact);
+    const speed = Math.hypot(s.velocity.x, s.velocity.y, s.velocity.z);
+    const wasStuck = s.stuck;
+    const action = this.recovery.update(c.recovery, {
+      position: s.position, forward: this.fwd, upY: this.up.y, speed, grounded,
+      throttle: Math.max(input.throttle, input.brake), recover: input.recover,
+    }, dt);
+    s.stuck = this.recovery.stuck !== null;
+    if (s.stuck && !wasStuck) this.events.emit("vehicle.stuck", { reason: this.recovery.stuck! });
+    if (action) {
+      this.reset(action);
+      this.events.emit("vehicle.recovered", { x: action.x, z: action.z });
     }
   }
 }

@@ -26,7 +26,7 @@ One phase at a time. **MVP = Phases 0-9.**
 
 ---
 
-## Phase 0: Foundation and grey-box driving (built 2026-12-29, awaiting approval)
+## Phase 0: Foundation and grey-box driving (approved 2026-12-29)
 
 - **Objective:** drive a box car around a test track in the browser.
 - **Dependencies:** none.

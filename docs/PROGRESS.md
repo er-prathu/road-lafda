@@ -1,14 +1,41 @@
 # Progress
 
-**Current milestone:** Phase 0, foundation and grey-box driving
-**Status:** Built and tested; **waiting for the user's 10-minute drive and approval**
+**Current milestone:** Phase 1, driving feel and phone check (hard gate)
+**Status:** Features built and tested on the PC; **waiting for the user's drive, the iPhone test and outside testers**
 **Last updated:** 2026-12-29
 
 ## Next action
 
-1. The user drives the test track (`npm run dev`, http://localhost:5173) and reports how it feels.
-2. Log that feedback in the `VEHICLE_PHYSICS.md` tuning log.
-3. On approval, write the Phase 1 handoff and start Phase 1.
+1. The user checks that a controlled 3 s drift is learnable in about 5 minutes, and whether sound is heard on the iPhone.
+2. Three of four outside testers want another lap. Log feedback in the `VEHICLE_PHYSICS.md` tuning log (two rounds left).
+3. No map work until the user says it is fun.
+
+## Phase 1 results
+
+| Check | Result |
+|---|---|
+| Type check, production build | Pass |
+| Unit and simulation tests | 50 pass |
+| Browser tests (Edge) | 11 pass, including multi-touch at iPhone 16 Pro sizes |
+| Scripted drift | Held 3.3 s at up to 36 degrees, both directions |
+| PC, 1080p | 60 FPS average, 59.4 1% low; 67 draw calls; tick 0.10 ms |
+| Mobile budget scene, on the PC in a phone-sized window | 30 FPS; 300 draw calls; 456k triangles (25 s run, not 15 minutes) |
+
+Built: drift detection and assists, nitro, damage, recovery with stuck prompt, config checks, two touch layouts, quality tiers, synthesised sound, new placeholder car, skid marks and dust, blind preset comparison, stress scene. Screenshots: `docs/screenshots/phase1-*.png`.
+
+## Mobile controls redesign (2026-12-29)
+
+Translucent arrow and pedal pads with icons, slide from gas to nitro or drift, optional auto acceleration, about 0.5 s hold to reverse, compact HUD with health and nitro bars, pause menu (repair, sound, steering mode, auto acceleration). Desktop keyboard play is unchanged. Screenshots: `docs/screenshots/mobile-*.png`. The user confirmed the new controls appear on the iPhone (2026-12-29, after reopening the tab). The user then reported they **feel good** (feedback round 1). **iPhone 15-minute stress run passed** (2026-12-29): 29.8 fps average, lowest 22, 15.1 minutes, portrait, dev server.
+
+## Phase 1 not done or not verified
+
+- The game **loads on the user's iPhone** over local Wi-Fi (2026-12-29, portrait screenshot). Driving, both layouts, sound and frame rate on it are not yet reported.
+- **Sound has not been listened to**; tests only show it raises no errors.
+- Gamepad has not been tried with a real controller.
+- The 5-minute drift learning check and outside testers need people.
+- The starting tier comes from the pointer type, not a benchmark (D-026).
+- An HTTPS preview needs hosting, which needs the user's approval. Local network testing uses plain HTTP.
+- Nitro refills only from drifts until there is traffic for near misses.
 
 ## Phase 0 results
 
@@ -62,8 +89,8 @@ Start position: Panvel Station Road, 146.7 m from the station node, heading 206 
 |---|---|---|
 | Planning | Architecture and documentation | Done |
 | M1 | Real map preview | Done, verified by the user |
-| 0 | Foundation and grey-box driving | Awaiting approval |
-| 1 | Driving feel and phone check | Not started |
+| 0 | Foundation and grey-box driving | Done, approved by the user |
+| 1 | Driving feel and phone check | Built; awaiting testing |
 | 2 | Panvel map pipeline | Partly done (stages 1-5, 10) |
 | 3 | Blender asset pipeline | Not started |
 | 4 | Panvel visuals | Not started |
@@ -80,7 +107,7 @@ Start position: Panvel Station Road, 146.7 m from the station node, heading 206 
 
 ## Waiting on the user
 
-- A 10-minute test drive for Phase 0.
+- Phase 1 testing on the PC, an iPhone and with outside testers.
 - Local photos and notes for Panvel landmarks (needed for Phase 4).
 - Voice recordings (needed for Phase 7).
 - A budget Android phone to test on (needed for Phase 9).
@@ -92,3 +119,4 @@ Start position: Panvel Station Road, 146.7 m from the station node, heading 206 
 | 2026-12-29 | Environment check, OSM coverage check, plan and docs | Docs written; no game code |
 | 2026-12-29 | Project setup, map pipeline, map preview | M1 built |
 | 2026-12-29 | Map verified by user; Phase 0 built | Awaiting test drive |
+| 2026-12-29 | Phase 0 approved; Phase 1 built | Awaiting testing; Phase 1 not committed |

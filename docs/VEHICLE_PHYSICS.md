@@ -79,7 +79,7 @@ Straight-line values below were checked with a simple simulation (not Rapier): 0
 | Assist | Behaviour |
 |---|---|
 | Handbrake | Rear side grip falls to 45%, recovering over 0.35 s |
-| Drift hold | Small yaw torque toward the steering direction from 12 to 40 degrees; none beyond 50 |
+| Drift hold | Damped yaw torque toward a target angle set by steering (28 degrees at full lock, 0 when straight); fades from 40 to none at 50 |
 | Counter-steer | Adds up to 30% of the needed angle; can be turned off |
 | Straight-line stability | Light yaw damping above 80 km/h with little steering |
 | Air control | Slight pitch and yaw only |
@@ -143,3 +143,8 @@ Rickshaws need a three-wheel setup. Two-wheelers need a separate lean model and 
 |---|---|---|---|
 | 2026-12-29 | Starting values | Simple straight-line check | Meets targets on paper |
 | 2026-12-29 | Same values in Rapier | Phase 0 tests | 0-100 11.55 s, 129 km/h, 37.3 m braking; handbrake spins easily; awaiting user feedback |
+| 2026-12-29 | None | User test drive | "Drive looks good"; Phase 0 approved |
+| 2026-12-29 | Drift hold as a fixed push | First Phase 1 test | Spun to 88 degrees and stopped |
+| 2026-12-29 | Target-angle controller: 28 degrees, stiffness 9000, damping 3500, limit 4000 N m; rear grip 0.95 while drifting | Sweep of 32 combinations; damping decided it | 3.3 s held, at most 36 degrees, ends near 30 km/h; not yet tried by a person |
+| 2026-12-29 | Touch steering ramps to full lock in 0.22 s (0.44 s at speed), returns in 0.14 s | Arrows jumped to full lock | Not yet tried on a phone |
+| 2026-12-29 | None | Feedback round 1: user drove the new controls on the iPhone | "Feel good" |

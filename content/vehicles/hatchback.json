@@ -36,5 +36,13 @@
     "handbrakeRecover": 0.35,
     "forceHeight": 0.6
   },
-  "aero": { "drag": 0.84, "rolling": 0.012, "yawDamping": 1500, "airControl": 250 }
+  "aero": { "drag": 0.84, "rolling": 0.012, "yawDamping": 1500, "airControl": 250 },
+  "drift": {
+    "startDeg": 12, "endDeg": 8, "startDelay": 0.3, "endDelay": 0.4, "minSpeedKmh": 25,
+    "holdAngleDeg": 28, "holdStiffness": 9000, "holdDamping": 3500, "holdTorque": 4000,
+    "holdFadeDeg": 40, "holdMaxDeg": 50, "counterSteer": 0.3, "rearGrip": 0.95
+  },
+  "nitro": { "boost": 0.35, "seconds": 2.5, "driftRefillPerSecond": 0.2 },
+  "damage": { "minHit": 2, "oneStageHit": 5, "twoStageHit": 11, "maxPowerLoss": 0.15 },
+  "recovery": { "holdSeconds": 1, "safeInterval": 1, "stuckSeconds": 4, "stuckSpeed": 0.5, "upsideDownSeconds": 2 }
 }

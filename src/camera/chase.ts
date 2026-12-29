@@ -3,6 +3,7 @@ import { PerspectiveCamera, Quaternion, Vector3 } from "three";
 import type settings from "../../content/camera.json";
 import { clamp, lerp } from "../core/math";
 import type { Physics } from "../physics/world";
+import { fitFov } from "./fov";
 
 export type CameraSettings = typeof settings;
 
@@ -17,6 +18,7 @@ export class ChaseCamera {
   private reach = 1;
   private height = 0;
   private shakeAmount = 0;
+  private boost = 0;
   private time = 0;
   private fresh = true;
   private readonly forward = new Vector3();
@@ -38,7 +40,7 @@ export class ChaseCamera {
     this.shakeAmount = Math.max(this.shakeAmount, severity);
   }
 
-  update(position: Vector3, rotation: Quaternion, velocity: { x: number; z: number }, dt: number): void {
+  update(position: Vector3, rotation: Quaternion, velocity: { x: number; z: number }, boosting: boolean, dt: number): void {
     const s = this.settings;
     const camera = this.camera;
     const speed = Math.hypot(velocity.x, velocity.z);
@@ -54,7 +56,8 @@ export class ChaseCamera {
     this.height = this.fresh ? position.y : lerp(this.height, position.y, smooth(dt, s.lag));
 
     const fast = clamp((speed * 3.6) / s.fovSpeedKmh, 0, 1);
-    const fov = lerp(s.fov, s.fovFast, fast);
+    this.boost = lerp(this.boost, boosting ? s.nitroFov : 0, smooth(dt, s.lag));
+    const fov = fitFov(lerp(s.fov, s.fovFast, fast) + this.boost, camera.aspect);
     if (Math.abs(camera.fov - fov) > 0.01) {
       camera.fov = fov;
       camera.updateProjectionMatrix();

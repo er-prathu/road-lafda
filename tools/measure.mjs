@@ -23,7 +23,7 @@ try {
     return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown";
   });
 
-  const shot = (name) => page.screenshot({ path: `docs/screenshots/phase0-${name}.png` });
+  const shot = (name) => page.screenshot({ path: `docs/screenshots/phase1-${name}.png` });
   const hold = async (keys, ms) => {
     for (const k of keys) await page.keyboard.down(k);
     await page.waitForTimeout(ms);
@@ -33,13 +33,18 @@ try {
   await page.waitForTimeout(1000);
   await page.keyboard.down("KeyW");
   await page.waitForTimeout(3500);
-  await shot("driving");
+  await page.keyboard.down("ShiftLeft");
+  await page.waitForTimeout(1200);
+  await shot("nitro");
+  await page.keyboard.up("ShiftLeft");
+  await page.waitForTimeout(1500);
   await page.keyboard.down("KeyA");
-  await page.waitForTimeout(600);
   await page.keyboard.down("Space");
   await page.waitForTimeout(500);
-  await shot("handbrake");
-  for (const k of ["KeyW", "KeyA", "Space"]) await page.keyboard.up(k);
+  await page.keyboard.up("Space");
+  await page.waitForTimeout(1100);
+  await shot("drift");
+  for (const k of ["KeyW", "KeyA"]) await page.keyboard.up(k);
 
   // 60 s of circles and straights while timing every frame.
   await page.evaluate(() => {
@@ -68,13 +73,27 @@ try {
   await hold(["KeyW"], 2500);
   await shot("hood-view");
 
+  // Phone-sized touch view, then the mobile budget scene.
+  const phone = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  phone.on("pageerror", (e) => errors.push(e.message));
+  await phone.goto("http://localhost:4174/");
+  await phone.getByRole("button", { name: "Accelerate" }).hover();
+  await phone.mouse.down();
+  await phone.waitForTimeout(3000);
+  await phone.screenshot({ path: "docs/screenshots/phase1-touch.png" });
+  await phone.mouse.up();
+  await phone.goto("http://localhost:4174/?stress");
+  await phone.waitForTimeout(25_000);
+  await phone.screenshot({ path: "docs/screenshots/phase1-stress.png" });
+  const stress = await phone.locator(".stress").textContent();
+
   const sorted = [...frames].sort((a, b) => b - a);
   const worst1 = sorted.slice(0, Math.max(1, Math.floor(sorted.length / 100)));
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   console.log(JSON.stringify({
     mode: headed ? "headed" : "headless", gpu, loadMs, frames: frames.length,
     avgFps: +(1000 / mean(frames)).toFixed(1), low1Fps: +(1000 / mean(worst1)).toFixed(1),
-    worstMs: +sorted[0].toFixed(1), perf, errors,
+    worstMs: +sorted[0].toFixed(1), perf, stress, errors,
   }, null, 2));
 } finally {
   await browser.close();

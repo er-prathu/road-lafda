@@ -1,11 +1,15 @@
 import {
   BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog,
-  GridHelper, Group, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, Quaternion, Scene, Vector3,
-  WebGLRenderer, type Camera,
+  GridHelper, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, Quaternion, Scene, Vector3, WebGLRenderer,
+  type Camera,
 } from "three";
 import { lerp } from "../core/math";
 import type { VehicleConfig, VehicleState } from "../vehicle/types";
 import { OVAL, PAD_HALF, type TrackPiece } from "../world/testTrack";
+import { buildCar } from "./carModel";
+import { createEffects } from "./effects";
+import type { Tier } from "./quality";
+import { addStressScene } from "./stress";
 
 const COLOURS: Record<TrackPiece["kind"], number> = {
   ground: 0x4a4f57, wall: 0xb8b2a6, post: 0xff7a1a, ramp: 0x8c8f99, strip: 0x8a6a43, bump: 0xe8c547,
@@ -39,16 +43,19 @@ export class GameScene {
   readonly renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   private scene = new Scene();
   private sun = new DirectionalLight(0xfff0d8, 2.4);
-  private car = new Group();
-  private wheels: { hub: Group; tyre: Group }[] = [];
+  private model: ReturnType<typeof buildCar>;
+  private effects: ReturnType<typeof createEffects>;
+  private readonly ground = new Vector3();
   private disposables: { dispose(): void }[] = [];
   /** Interpolated pose of the car in the current frame. */
   readonly position = new Vector3();
   readonly rotation = new Quaternion();
 
-  constructor(container: HTMLElement, track: TrackPiece[], private config: VehicleConfig) {
+  constructor(
+    container: HTMLElement, track: TrackPiece[], private config: VehicleConfig, private tier: Tier, stress: boolean,
+  ) {
     const renderer = this.renderer;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = tier.shadowSize > 0;
     renderer.shadowMap.type = PCFShadowMap;
     renderer.domElement.ariaLabel = "Test track";
     container.append(renderer.domElement);
@@ -57,7 +64,7 @@ export class GameScene {
     this.scene.fog = new Fog(0x9fc4e8, 120, 420);
     this.scene.add(new HemisphereLight(0xcfe4ff, 0x55504a, 1.4));
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.setScalar(tier.shadowSize || 512);
     const cam = this.sun.shadow.camera;
     cam.left = cam.bottom = -18;
     cam.right = cam.top = 18;
@@ -68,7 +75,11 @@ export class GameScene {
 
     this.addTrackMeshes(track);
     this.addMarkings();
-    this.buildCar();
+    this.model = buildCar(config);
+    this.scene.add(this.model.car);
+    this.effects = createEffects(this.scene);
+    this.disposables.push(this.model, this.effects);
+    if (stress) this.disposables.push(addStressScene(this.scene));
   }
 
   private material(colour: number, roughness = 0.85): MeshStandardMaterial {
@@ -77,11 +88,11 @@ export class GameScene {
     return material;
   }
 
-  private mesh(geometry: BufferGeometry, material: MeshStandardMaterial, parent: Group | Scene = this.scene): Mesh {
+  private mesh(geometry: BufferGeometry, material: MeshStandardMaterial): Mesh {
     this.disposables.push(geometry);
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = mesh.receiveShadow = true;
-    parent.add(mesh);
+    this.scene.add(mesh);
     return mesh;
   }
 
@@ -135,60 +146,43 @@ export class GameScene {
     }
   }
 
-  /** A plain box car. Real models come in Phase 3. */
-  private buildCar(): void {
-    const b = this.config.body;
-    const paint = this.material(0xd93a2b, 0.45);
-    const glass = this.material(0x1c2733, 0.2);
-    const tyre = this.material(0x0b0c0d);
-    const rim = this.material(0xc9ccd1, 0.35);
-    const lamp = this.material(0xfff6c8, 0.3);
-    const tail = this.material(0x8a0d0d, 0.3);
-
-    // Drawn a little narrower and higher than the collider so the wheels can be seen.
-    const lower = this.mesh(new BoxGeometry(b.width * 0.86, b.height * 0.48, b.length), paint, this.car);
-    lower.position.y = b.clearance + b.height * 0.31;
-    const cabin = this.mesh(new BoxGeometry(b.width * 0.8, b.height * 0.45, b.length * 0.5), glass, this.car);
-    cabin.position.set(0, b.clearance + b.height * 0.775, 0.25);
-    const roof = this.mesh(new BoxGeometry(b.width * 0.82, 0.06, b.length * 0.42), paint, this.car);
-    roof.position.set(0, b.clearance + b.height + 0.01, 0.3);
-    for (const side of [-1, 1]) {
-      const head = this.mesh(new BoxGeometry(0.28, 0.12, 0.04), lamp, this.car);
-      head.position.set(side * 0.45, b.clearance + 0.38, -b.length / 2 - 0.01);
-      const rear = this.mesh(new BoxGeometry(0.22, 0.14, 0.04), tail, this.car);
-      rear.position.set(side * 0.5, b.clearance + 0.38, b.length / 2 + 0.01);
-    }
-
-    const radius = this.config.wheels.radius;
-    const tyreShape = new CylinderGeometry(radius, radius, 0.2, 18).rotateZ(Math.PI / 2);
-    const rimShape = new BoxGeometry(0.19, radius * 1.2, 0.07);
-    for (let i = 0; i < 4; i++) {
-      const hub = new Group();
-      const spinning = new Group();
-      this.mesh(tyreShape, tyre, spinning);
-      this.mesh(rimShape, rim, spinning);
-      hub.add(spinning);
-      this.car.add(hub);
-      this.wheels.push({ hub, tyre: spinning });
-    }
-    this.scene.add(this.car);
+  resize(width: number, height: number, scale: number): void {
+    // The high tier never renders above the screen; phones use a fixed multiple of CSS pixels.
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.tier.pixelRatio) * scale);
+    this.renderer.setSize(width, height);
   }
 
-  resize(width: number, height: number): void {
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-    this.renderer.setSize(width, height);
+  setShadows(on: boolean): void {
+    this.sun.castShadow = on && this.tier.shadowSize > 0;
+  }
+
+  /** Damage, skid marks and dust, from the latest tick. */
+  react(state: VehicleState, handbrake: boolean, dt: number): void {
+    this.model.showDamage(state.damage);
+    for (const side of [0, 1] as const) {
+      const wheel = state.wheels[2 + side]!;
+      const hub = this.model.wheels[2 + side]!.hub;
+      this.ground.copy(hub.position);
+      this.ground.y -= this.config.wheels.radius;
+      this.ground.applyQuaternion(this.rotation).add(this.position);
+      const fast = Math.abs(state.speed) > 3;
+      const sliding = wheel.contact && fast && (handbrake || Math.abs(wheel.slipAngle) > 0.16);
+      this.effects.skid(side, this.ground, sliding);
+      if (wheel.contact && fast && (sliding || wheel.surfaceGrip < 0.8)) this.effects.dust(this.ground);
+    }
+    this.effects.update(dt);
   }
 
   /** Blend two ticks and move the car there. */
   update(previous: Snapshot, current: Snapshot, alpha: number): void {
     this.position.lerpVectors(previous.position, current.position, alpha);
     this.rotation.slerpQuaternions(previous.rotation, current.rotation, alpha);
-    this.car.position.copy(this.position);
-    this.car.quaternion.copy(this.rotation);
+    this.model.car.position.copy(this.position);
+    this.model.car.quaternion.copy(this.rotation);
 
     const c = this.config;
     const sag = (c.body.mass * 9.81) / 4 / c.suspension.spring;
-    this.wheels.forEach((wheel, i) => {
+    this.model.wheels.forEach((wheel, i) => {
       const a = previous.wheels[i]!, b = current.wheels[i]!;
       wheel.hub.position.set(
         ((i % 2 === 0 ? -1 : 1) * c.wheels.track) / 2,

@@ -1,5 +1,5 @@
 :root { color-scheme: dark; font: 13px/1.45 system-ui, sans-serif; }
-html, body, #app { margin: 0; height: 100%; overflow: hidden; background: #111; color: #eef1f6; }
+html, body, #app { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #111; color: #eef1f6; }
 canvas { display: block; touch-action: none; }
 a { color: #8fd0ff; }
 .dial, .help, .panel { position: absolute; background: rgba(15, 18, 24, 0.82); border-radius: 6px; }
@@ -14,3 +14,26 @@ a { color: #8fd0ff; }
 .panel details details { margin-left: 8px; }
 .panel button, .panel select, .panel input[type="text"] { font: inherit; margin: 0 4px 4px 0; }
 .error { padding: 24px; }
+.dial meter { display: block; width: 100%; height: 8px; }
+/* Health is drawn only on phones. */
+.dial.mobile {
+  top: max(10px, env(safe-area-inset-top)); bottom: auto; right: max(14px, env(safe-area-inset-right));
+  width: 132px; padding: 6px 10px; border: 1px solid #ffffff2e; border-radius: 14px; background: #0b0e1499;
+}
+.dial.mobile .readout { display: flex; align-items: baseline; gap: 4px; }
+.dial.mobile b { font-size: 28px; min-width: 2.2ch; font-style: italic; }
+.dial.mobile small { opacity: 0.7; font-size: 10px; }
+.dial.mobile .gearbox { margin-left: auto; min-width: 22px; text-align: center; border: 1px solid #ffffff55; border-radius: 6px; font-weight: 700; font-size: 15px; }
+.dial.mobile meter { -webkit-appearance: none; appearance: none; height: 6px; margin-top: 4px; border: 0; border-radius: 3px; background: #ffffff26; overflow: hidden; }
+.dial.mobile meter::-webkit-meter-bar { height: 6px; border: 0; background: #ffffff26; border-radius: 3px; }
+.dial.mobile meter::-webkit-meter-optimum-value { background: var(--bar); border-radius: 3px; }
+.dial.mobile meter::-moz-meter-bar { background: var(--bar); }
+.dial.mobile #health { --bar: #2fe06b; }
+.dial.mobile #nitro { --bar: #3aa8ff; }
+.dial.mobile #status { min-height: 0; font-size: 11px; }
+#status { min-height: 1.45em; text-align: right; font-weight: 600; color: #ffd166; }
+.notice { position: absolute; top: 26%; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 6px; background: rgba(15, 18, 24, 0.82); }
+.notice[hidden] { display: none; }
+.stress { position: absolute; left: 8px; top: calc(env(safe-area-inset-top) + 104px); margin: 0; padding: 4px 8px; background: #000a; font-size: 11px; }
+/* The visible height on phones, whatever the browser toolbars are doing. */
+#app { height: 100dvh; position: relative; }

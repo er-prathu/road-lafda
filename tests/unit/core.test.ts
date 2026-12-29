@@ -1,3 +1,6 @@
+import { fitFov } from "../../src/camera/fov";
+import { Governor, pickTier, TIERS } from "../../src/render/quality";
+import { sliderSteer } from "../../src/ui/touch/steer";
 import { describe, expect, it } from "vitest";
 import base from "../../content/vehicles/hatchback.json";
 import { EventQueue } from "../../src/core/events";
@@ -86,5 +89,39 @@ describe("vehicle parts", () => {
     const target = { a: 1, nested: { b: 2, list: [3, 4] } };
     assignNumbers(target, { a: "9", extra: 1, nested: { b: 5, list: [6, Number.NaN] } });
     expect(target).toEqual({ a: 1, nested: { b: 5, list: [6, 4] } });
+  });
+});
+
+describe("quality", () => {
+  it("lowers scale after 3 s of slow frames, drops shadows last, and recovers", () => {
+    const g = new Governor(60);
+    expect(g.update(30, 2.5)).toBe(false);
+    expect(g.update(30, 0.5)).toBe(true);
+    expect(g.scale).toBe(0.9);
+    for (let i = 0; i < 10; i++) g.update(30, 3);
+    expect([g.scale, g.shadows]).toEqual([0.6, false]);
+    g.update(60, 20);
+    expect(g.shadows).toBe(true);
+  });
+
+  it("picks a tier", () => {
+    expect(pickTier(null, true).tier.name).toBe("mobile");
+    expect(pickTier("low", false)).toEqual({ tier: TIERS.low, locked: true });
+  });
+});
+
+describe("touch slider", () => {
+  it("has a dead zone and clamps at full lock", () => {
+    expect(sliderSteer(3, 70)).toBe(0);
+    expect(sliderSteer(200, 70)).toBe(1);
+    expect(sliderSteer(-200, 70)).toBe(-1);
+  });
+});
+
+describe("camera field of view", () => {
+  it("is unchanged on wide screens and widens, within a limit, on tall ones", () => {
+    expect(fitFov(62, 16 / 9)).toBe(62);
+    expect(fitFov(62, 0.58)).toBeGreaterThan(75);
+    expect(fitFov(78, 0.4)).toBe(85);
   });
 });

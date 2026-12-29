@@ -99,3 +99,7 @@ A phase fails if it misses the target by more than 10%, or gets 10% worse withou
 | Date | Phase | Device | Tier | Avg FPS | 1% low | Draw calls | Triangles | Physics | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-29 | 0 | i5-8400, GTX 1050 Ti, 1080p, Edge headless | No tiers yet | 60 | 59.5 | 46 | 1,668 | 0.13 ms | 60 s scripted drive; worst frame 16.9 ms; 1.8 MB gzipped JS |
+| 2026-12-29 | 1 | Same PC, 1080p, Edge headless | High | 60 | 59.4 | 67 | 4,556 | 0.10 ms | 60 s drive; 1.8 MB gzipped JS |
+| 2026-12-29 | 1 | Same PC, 844x390 touch emulation, `?stress` | Mobile | 29.7 | n/a | 300 | 455,884 | 0.10 ms | 25 s only; not a phone measurement |
+| 2026-12-29 | 1 | iPhone 16 Pro, `?stress`, portrait, dev server | Mobile | 29.1 | lowest 27 | 283 | 455,068 | 1.35 ms | Early reading after 0.2 min only; worst frame 45 ms; 15-minute run still needed |
+| 2026-12-29 | 1 | iPhone 16 Pro, `?stress`, portrait, dev server, 15.1 min | Mobile | 29.8 | lowest 22 (half-second window, not a 1% low) | 279 | 454,780 | 2.65 ms | Pass: within 10% of 30; worst frame 46 ms |

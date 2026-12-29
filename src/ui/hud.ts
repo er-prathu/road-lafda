@@ -1,22 +1,54 @@
-export function createHud(container: HTMLElement) {
-  const speed = Object.assign(document.createElement("b"), { id: "speed", textContent: "0" });
-  const gear = Object.assign(document.createElement("span"), { id: "gear", textContent: "1" });
-  const dial = document.createElement("div");
-  dial.className = "dial";
-  dial.append(speed, " km/h · gear ", gear);
+import type { VehicleState } from "../vehicle/types";
 
-  const help = document.createElement("div");
-  help.className = "help";
-  help.append("WASD / arrows drive · Space handbrake · hold R recover · C camera · F1 tuning · ");
-  help.append(Object.assign(document.createElement("a"), { href: "./map.html", textContent: "Panvel map" }));
-  container.append(dial, help);
+const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) =>
+  Object.assign(document.createElement(tag), props);
+
+export function createHud(container: HTMLElement, touch: boolean) {
+  const speed = make("b", { id: "speed", textContent: "0" });
+  const gear = make("span", { id: "gear", textContent: "1" });
+  const nitro = make("meter", { id: "nitro", max: 1, value: 1, title: "Nitro" });
+  const health = make("meter", { id: "health", max: 1, value: 1, title: "Vehicle health" });
+  const status = make("div", { id: "status" });
+  const dial = make("div", { className: touch ? "dial mobile" : "dial" });
+  const notice = make("div", { className: "notice", hidden: true });
+
+  if (touch) {
+    const readout = make("div", { className: "readout" });
+    const gearBox = make("div", { className: "gearbox" });
+    gearBox.append(gear);
+    const units = make("small", { textContent: "km/h" });
+    readout.append(speed, units, gearBox);
+    dial.append(readout, health, nitro, status);
+  } else {
+    dial.append(speed, " km/h · gear ", gear, nitro, status);
+    const help = make("div", { className: "help" });
+    help.append(
+      "WASD / arrows drive · Space handbrake · Shift nitro · hold R recover · B repair · C camera · M sound · F1 tuning · ",
+      make("a", { href: "./map.html", textContent: "Panvel map" }),
+    );
+    container.append(help);
+  }
+  container.append(dial, notice);
+
+  const text = (node: HTMLElement, value: string) => {
+    if (node.textContent !== value) node.textContent = value;
+  };
+  const level = (meter: HTMLMeterElement, value: number) => {
+    const rounded = Math.round(value * 100) / 100;
+    if (meter.value !== rounded) meter.value = rounded;
+  };
 
   return {
-    update(kmh: number, currentGear: number) {
-      const s = String(Math.round(Math.abs(kmh)));
-      const g = currentGear < 0 ? "R" : String(currentGear);
-      if (speed.textContent !== s) speed.textContent = s;
-      if (gear.textContent !== g) gear.textContent = g;
+    update(s: VehicleState) {
+      text(speed, String(Math.round(Math.abs(s.speed) * 3.6)));
+      text(gear, s.gear < 0 ? "R" : String(s.gear));
+      level(nitro, s.nitro);
+      const d = s.damage;
+      const hits = d.front + d.rear + d.left + d.right;
+      level(health, 1 - hits / 8);
+      text(status, s.drifting ? "DRIFT" : hits && !touch ? `Damage ${Math.round((hits / 8) * 100)}%` : "");
+      notice.hidden = !s.stuck;
+      if (s.stuck) text(notice, touch ? "Stuck? Hold the recover button." : "Stuck? Hold R.");
     },
   };
 }

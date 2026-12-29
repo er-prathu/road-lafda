@@ -2,7 +2,7 @@ import { emptyInput, type DriveInput } from "../vehicle/types";
 
 const BLOCKED = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "F1"]);
 
-export function createKeyboard(actions: { camera(): void; panel(): void }) {
+export function createKeyboard(actions: { camera(): void; panel(): void; repair(): void; mute(): void }) {
   const down = new Set<string>();
   const state = emptyInput();
   const typing = (target: EventTarget | null) => target instanceof HTMLInputElement && target.type === "text";
@@ -12,6 +12,8 @@ export function createKeyboard(actions: { camera(): void; panel(): void }) {
     if (BLOCKED.has(e.code)) e.preventDefault();
     if (!e.repeat && e.code === "KeyC") actions.camera();
     if (!e.repeat && e.code === "F1") actions.panel();
+    if (!e.repeat && e.code === "KeyB") actions.repair();
+    if (!e.repeat && e.code === "KeyM") actions.mute();
     down.add(e.code);
   };
   const keyup = (e: KeyboardEvent) => void down.delete(e.code);
