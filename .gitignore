@@ -1,0 +1,18 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+.env*
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+
+# Blender backups
+*.blend[0-9]*
+
+# Local Claude settings
+.claude/settings.local.json

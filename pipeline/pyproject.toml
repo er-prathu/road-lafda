@@ -1,0 +1,15 @@
+[project]
+name = "roadlafda-map"
+version = "0.0.1"
+description = "Turns OpenStreetMap data into Road Lafda map files"
+requires-python = ">=3.12"
+dependencies = ["networkx", "numpy", "pyproj", "pyyaml", "shapely"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

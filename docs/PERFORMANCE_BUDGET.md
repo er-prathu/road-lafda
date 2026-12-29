@@ -1,0 +1,101 @@
+# Performance budget
+
+**These are targets, not measurements.** Add real results to the log below.
+
+## Quality tiers
+
+| Budget | High (GTX 1050 Ti, 1080p) | Medium | Mobile (iPhone 16 Pro) | Low |
+|---|---|---|---|---|
+| FPS | 60 | 60 | 30 | 30 |
+| Draw calls, with shadows | 900 | 600 | 300 | 180 |
+| Visible triangles | 1.5M | 900k | 450k | 250k |
+| Texture GPU memory | 500 MB | 350 MB | 180 MB | 110 MB |
+| Total GPU memory | 900 MB | 600 MB | 300 MB | 200 MB |
+| JavaScript heap | 350 MB | 300 MB | 200 MB | 150 MB |
+| Active traffic | 35 | 25 | 16 | 10 |
+| Traffic with collision | 14 | 10 | 8 | 5 |
+| Physics per tick | 2.5 ms | 3 ms | 4 ms | 5 ms |
+| Shadows | 2 cascades, 2K | 1, 2K | 1, 1K | Blob |
+| Full-detail chunk ring | 1 | 1 | 1, nearest 4 only | Current chunk |
+| Low-detail rings | 3 | 2 | 2 | 1 |
+| Render scale | 1.0 | 0.85 | 1.25-1.5 x CSS pixels | 0.6-0.75 of native |
+
+At 30 FPS, each frame runs two physics ticks.
+
+## Frame plan
+
+| Work | 60 FPS (16.6 ms) | Mobile 30 FPS (33.3 ms) |
+|---|---|---|
+| Simulation | 4 | 10 |
+| Rendering on the CPU | 5 | 9 |
+| Streaming | 2 | 3 |
+| UI and audio | 1 | 2 |
+| Spare | 4.6 | 9.3 |
+
+GPU time: under 13 ms on High, under 26 ms on Mobile.
+
+## Loading
+
+| Item | Target |
+|---|---|
+| First playable download, compressed | 15 MB desktop, 12 MB mobile |
+| Whole MVP | 80 MB or less |
+| Chunk | 600 KB average, 1.5 MB maximum |
+| Any hosted file | Well below 25 MiB |
+| Time to drive | 8 s at 20 Mbps; 3 s when cached |
+| Worst streaming frame | 50 ms |
+
+## Techniques, in order
+
+1. Instance repeated props; merge static meshes per chunk and material.
+2. Share texture atlases and materials.
+3. Hide distance with fog and the skyline.
+4. LODs and distance culling.
+5. Pool objects; allocate nothing per frame.
+6. Decode assets in workers; upload a little per frame.
+7. Prepare shaders during loading.
+8. Bake lighting for static objects where practical.
+
+## Automatic quality
+
+- Choose a starting tier from a short benchmark, not the device name.
+- If the average misses target for 3 s, lower render scale in 10% steps to 60%.
+- If still slow, reduce shadows, effects, then traffic visuals.
+- Recover slowly, and never change physics or race rules.
+- The player can lock a tier.
+
+## Looks for less
+
+| Look | Method |
+|---|---|
+| Sunset | Prebuilt sky, warm sun, fog colour, one tone-mapping setting |
+| Wet road (Phase 10) | Darker, smoother material; environment reflection; fake light streaks |
+| Rain (Phase 10) | Particles around the camera |
+| Contact shadow | Baked blob under vehicles |
+| Overhead wires | Simple curves merged per chunk |
+| Bystanders | Low-detail instances with shader sway |
+
+No ray tracing or real-time global illumination. No screen-space reflections on mobile.
+
+## Honest limits
+
+- iOS can reload memory-heavy tabs. Memory matters more than triangles there.
+- An iPhone 16 Pro is a flagship. Test a budget Android before release.
+- Phones slow down as they heat up. Test for 15 minutes.
+- The PC's desktop used about 1.1 of 4 GB GPU memory during planning.
+- Browser GPU memory can't be read exactly; estimate it from loaded assets.
+
+## How to measure
+
+1. Production build, other heavy apps closed, 1080p, cache cleared for loading tests.
+2. Drive the same recorded route for 3 minutes.
+3. Record average FPS, 1% low, worst frame, draw calls, triangles, heap and physics time.
+4. Phase 4 onward: repeat on the phone for 15 minutes.
+
+A phase fails if it misses the target by more than 10%, or gets 10% worse without an explanation in `DECISIONS.md`.
+
+## Measurement log
+
+| Date | Phase | Device | Tier | Avg FPS | 1% low | Draw calls | Triangles | Physics | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29 | 0 | i5-8400, GTX 1050 Ti, 1080p, Edge headless | No tiers yet | 60 | 59.5 | 46 | 1,668 | 0.13 ms | 60 s scripted drive; worst frame 16.9 ms; 1.8 MB gzipped JS |

@@ -1,0 +1,14 @@
+{
+  "distance": 5.5,
+  "height": 2.1,
+  "lookHeight": 1.0,
+  "lookAhead": 4,
+  "fov": 62,
+  "fovFast": 78,
+  "fovSpeedKmh": 130,
+  "lag": 0.12,
+  "pullInTime": 0.05,
+  "easeOutTime": 0.4,
+  "radius": 0.3,
+  "shake": 0.25
+}

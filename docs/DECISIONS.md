@@ -1,0 +1,33 @@
+# Decisions
+
+Newest last. Don't delete entries. To reverse one, add a new entry and start the old decision with "Superseded by D-xxx".
+
+**Columns:** ID, date, decision, reason, consequence.
+
+| ID | Date | Decision | Reason | Consequence |
+|---|---|---|---|---|
+| D-001 | 2026-12-29 | Driving feel is proven on a test track before any map work | A city can't rescue dull driving | Phase 1 is a hard gate |
+| D-002 | 2026-12-29 | Three.js 0.187.0 with WebGLRenderer | `postprocessing` 6.39.6 excludes 0.188; WebGPU has reported slowdowns on many-mesh scenes | Upgrade both packages together |
+| D-003 | 2026-12-29 | Custom raycast-wheel model on Rapier | Drifting needs direct control of tyre forces | We own tuning and tests |
+| D-004 | 2026-12-29 | Map is generated offline into 250 m chunks | Reproducible, fast to load, no runtime API | Output is never hand-edited |
+| D-005 | 2026-12-29 | EPSG:32643 with the station as origin; -Z is north | True metric scale, one zone for the Mumbai-Pune region | Origin shifting needed from Phase 13 |
+| D-006 | 2026-12-29 | Flat ground for the MVP; only structures have height | GLO-30 is a 30 m surface model that includes buildings | Terrain moves to Phase 13 |
+| D-007 | 2026-12-29 | Replays store transforms, not inputs | Cross-device Rapier determinism is unconfirmed | Slightly larger data |
+| D-008 | 2026-12-29 | Every map feature records its source | Most widths and heights are inferred | Reports can show what is verified |
+| D-009 | 2026-12-29 | Processed map data published under ODbL; code and art licensed separately | It is probably a derived database | Needs a separate licence file before release; not legal advice |
+| D-010 | 2026-12-29 | Subtitles first; voices recorded by the user and friends | No rights problems and no blocking dependency | Voice files are optional per line |
+| D-011 | 2026-12-29 | Free MVP, no advertising or purchases | Portfolio project first | No payment code |
+| D-012 | 2026-12-29 | Hinglish-led with regular Marathi and optional English translation | Broad reach with local character | Every line needs a translation field |
+| D-013 | 2026-12-29 | npm, not pnpm | Already installed | Commit `package-lock.json` |
+| D-014 | 2026-12-29 | Challenge links before any multiplayer | Friends can compete without a server | Times are not cheat-proof |
+| D-015 | 2026-12-29 | Drive force follows a power curve; gears affect RPM, sound and shift cuts | Easier to tune than a full engine simulation | Gear ratios don't change peak force |
+| D-016 | 2026-12-29 | Map data stages and a 2D preview are built before Phase 0 | The user wants to verify the real geography first | 3D map work (meshes, chunks, elevation) still waits for the Phase 1 gate |
+| D-017 | 2026-12-29 | Own Overpass fetch and graph builder with shapely, pyproj and networkx; no OSMnx or GeoPandas | Full control of node splitting, clipping, overrides and reproducible output; fewer dependencies | Replaces the OSMnx plan in TECH_STACK |
+| D-018 | 2026-12-29 | Preview uses Canvas 2D; three and Rapier are not installed yet | Install only what a milestone needs | Phase 0 installs them |
+| D-019 | 2026-12-29 | OSM snapshot and generated map files live in the repository | Builds work offline and are reviewable | About 5 MB; snapshot is checksummed and line endings are fixed |
+| D-020 | 2026-12-29 | Browser tests use the installed Microsoft Edge | No browser download; C: is nearly full | CI elsewhere would need another channel |
+| D-021 | 2026-12-29 | Vehicle uses continuous forces and reads all wheel velocities first | Impulses caused false velocity and slope creep; sequential reads pulled the car sideways | AI vehicles must follow the same pattern |
+| D-022 | 2026-12-29 | The game is `index.html`; the map preview is `map.html` | Both stay usable | Preview code is not in the game bundle |
+| D-023 | 2026-12-29 | Handbrake test turns in, straightens the wheels, then pulls; also compares with no handbrake | With steering held, front slip includes the steer angle, so the old scenario did not measure rear slide | The pass condition (rear slip above front) is unchanged |
+
+D-009 to D-012 were chosen on the user's behalf. The user was told and can change them.

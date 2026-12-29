@@ -1,0 +1,13 @@
+# Hand-checked corrections to OSM data, applied by OSM way ID.
+# Use only first-hand knowledge or your own photos, never Google Maps or Street View.
+#
+# roads:
+#   - osm_way: 123456789
+#     set: { width: "7.5", name: "Example Road" }   # any OSM tag
+#     reason: Measured on site
+#     date: 2027-01-10
+#   - osm_way: 987654321
+#     delete: true
+#     reason: Road no longer exists
+#     date: 2027-01-10
+roads: []

@@ -1,0 +1,12 @@
+# Region definition. The origin is an exact OSM node, not an estimate.
+id: panvel
+name: Panvel, Maharashtra, India
+crs: EPSG:32643 # UTM zone 43N, metres
+origin:
+  name: Panvel Railway Station
+  osm_node: 2630075009 # railway=station, ref=PNVL, wikidata=Q7131981
+  lat: 18.9894239
+  lon: 73.122695
+half_size_m: 1000 # core playable box is 2 x 2 km
+margin_m: 300 # extra data kept so roads do not stop at the border
+snapshot: panvel.osm.json

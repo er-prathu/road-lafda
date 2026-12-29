@@ -1,0 +1,12 @@
+{
+  "source": "OpenStreetMap via Overpass API",
+  "licence": "Open Database License (ODbL) 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "fetchedAt": "2026-12-29T11:43:04+00:00",
+  "osmDataTimestamp": "2026-12-29T11:40:54Z",
+  "elements": 5815,
+  "bytes": 3812897,
+  "sha256": "306922d02c831142c3b656820b0319a89dbdcec3e9b22e16d9bc1c56e8bffa39",
+  "query": "[out:json][timeout:90][bbox:18.977099,73.109738,19.001748,73.135650];\n(\n  way[highway];\n  way[railway];\n  way[waterway];\n  way[building];\n  way[natural=water];\n  way[landuse~\"^(reservoir|basin)$\"];\n  relation[building];\n  relation[natural=water];\n  relation[type=restriction];\n  node[railway~\"^(station|halt)$\"];\n  node[highway=traffic_signals];\n  node[place][name];\n  nwr[amenity~\"^(place_of_worship|school|college|hospital|bus_station|townhall|police|post_office|marketplace|library)$\"][name];\n);\nout body geom;\n"
+}
