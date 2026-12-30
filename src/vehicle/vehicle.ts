@@ -9,6 +9,7 @@ import { DriftTracker, holdTorque } from "./drift";
 import { Drivetrain } from "./drivetrain";
 import { Nitro } from "./nitro";
 import { Recovery } from "./recovery";
+import type { RoadLine } from "./roadPose";
 import { suspensionLoad } from "./suspension";
 import { gripScale, sideCurve } from "./tyre";
 import type { DriveInput, VehicleConfig, VehicleEvents, VehicleState, WheelState } from "./types";
@@ -62,6 +63,7 @@ export class Vehicle {
     public config: VehicleConfig,
     spawn: Pose,
     private events: EventQueue<VehicleEvents>,
+    roads: RoadLine[] = [],
   ) {
     this.body = physics.world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic().setCcdEnabled(true).setCanSleep(false));
@@ -83,7 +85,7 @@ export class Vehicle {
       wheels: [0, 1, 2, 3].map((): WheelState =>
         ({ contact: false, compression: 0, load: 0, slipAngle: 0, steer: 0, spin: 0, surfaceGrip: 1 })),
     };
-    this.recovery = new Recovery(spawn);
+    this.recovery = new Recovery(spawn, roads);
     this.applyConfig();
     this.reset(spawn);
   }

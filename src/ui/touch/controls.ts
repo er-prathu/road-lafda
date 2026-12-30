@@ -2,7 +2,7 @@
 import settings from "../../../content/touch.json";
 import { emptyInput, type DriveInput } from "../../vehicle/types";
 
-export type Zone = "gas" | "brake" | "nitro" | "drift" | "left" | "right" | "recover" | "horn";
+export type Zone = "gas" | "brake" | "reverse" | "nitro" | "drift" | "left" | "right" | "recover" | "horn";
 
 /**
  * Progressive steering: full lock takes longer at speed, and letting go or changing side returns quickly.
@@ -34,7 +34,7 @@ export class TouchControls {
     if (!finger) this.fingers.set(id, (finger = { zone, carry: false }));
     finger.zone = zone;
     if (zone === "gas" || zone === "nitro") finger.carry = true;
-    else if (zone === "brake") finger.carry = false;
+    else if (zone === "brake" || zone === "reverse") finger.carry = false;
     this.refresh();
   }
 
@@ -72,15 +72,17 @@ export class TouchControls {
 
   /**
    * `speed` is signed m/s along the nose. At a stop the brake is held back for `reverseHoldSeconds`, and the
-   * gearbox then waits its own 0.25 s, so reverse takes about half a second.
+   * gearbox then waits its own 0.25 s, so reverse takes about half a second. The reverse button is the same
+   * pedal without that first wait: it brakes a car still rolling forward, then backs up.
    */
   read(dt: number, speed: number, gear: number): DriveInput {
-    const brake = this.held.has("brake");
+    const reverse = this.held.has("reverse");
+    const brake = reverse || this.held.has("brake");
     const target = this.slider ?? (this.held.has("right") ? 1 : 0) - (this.held.has("left") ? 1 : 0);
     this.steer = stepSteer(this.steer, target, dt, speed * 3.6, this.slider === null ? undefined : settings.sliderRiseSeconds);
 
     this.stopped = brake && gear > 0 && Math.abs(speed) < 0.5 ? this.stopped + dt : 0;
-    const waiting = brake && gear > 0 && Math.abs(speed) < 0.5 && this.stopped < settings.reverseHoldSeconds;
+    const waiting = !reverse && brake && gear > 0 && Math.abs(speed) < 0.5 && this.stopped < settings.reverseHoldSeconds;
 
     const out = this.out;
     out.steer = this.steer;

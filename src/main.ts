@@ -23,15 +23,15 @@ import { checkVehicleConfig } from "./vehicle/config";
 import { simulateTick } from "./vehicle/simulation";
 import { emptyInput, type VehicleEvents } from "./vehicle/types";
 import { Vehicle } from "./vehicle/vehicle";
-import { streetTrack, STREET_SPAWN } from "./world/street";
-import { addTrack, SPAWN, testTrack } from "./world/testTrack";
+import { streetTrack, STREET_ROADS, STREET_SPAWN } from "./world/street";
+import { addTrack, SPAWN, TEST_ROADS, testTrack } from "./world/testTrack";
 import { createRng } from "./core/rng";
 import { createSubtitles } from "./memes/reactions";
 import { buildAlive } from "./render/alive";
 import { TrafficBodies } from "./traffic/bodies";
 import { Pedestrian } from "./traffic/pedestrian";
 import { Traffic, type Player } from "./traffic/traffic";
-import { ALIVE, aliveTrack, ALIVE_SPAWN } from "./world/alive";
+import { ALIVE, ALIVE_ROADS, aliveTrack, ALIVE_SPAWN } from "./world/alive";
 import "./game.css";
 
 async function start(root: HTMLElement): Promise<void> {
@@ -62,7 +62,7 @@ async function start(root: HTMLElement): Promise<void> {
   physics.step(); // rays see the track only after a step
 
   const events = new EventQueue<VehicleEvents>();
-  const vehicle = new Vehicle(physics, config, spawn, events);
+  const vehicle = new Vehicle(physics, config, spawn, events, alive ? ALIVE_ROADS : onStreet ? STREET_ROADS : TEST_ROADS);
   // The built model, or the code-drawn placeholder if the file can't be loaded.
   const model = await loadCarModel("veh-hatchback", "VEH_Hatchback", tier.lightCar).catch((error: unknown) => {
     console.warn("Using the placeholder car.", error);

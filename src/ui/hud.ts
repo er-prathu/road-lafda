@@ -23,7 +23,7 @@ export function createHud(container: HTMLElement, touch: boolean) {
     dial.append(speed, " km/h · gear ", gear, nitro, status);
     const help = make("div", { className: "help" });
     help.append(
-      "WASD / arrows drive · Space handbrake · Shift nitro · hold R recover · H horn · B repair · C camera · M sound · F1 tuning · F2 performance · ",
+      "WASD / arrows drive · Space handbrake · Shift nitro · S or ↓ at a stop reverses · hold R reset to road · H horn · B repair · C camera · M sound · F1 tuning · F2 performance · ",
       make("a", { href: "./map.html", textContent: "Panvel map" }),
     );
     container.append(help);
@@ -48,7 +48,7 @@ export function createHud(container: HTMLElement, touch: boolean) {
       level(health, 1 - hits / 8);
       text(status, s.drifting ? "DRIFT" : hits && !touch ? `Damage ${Math.round((hits / 8) * 100)}%` : "");
       notice.hidden = !s.stuck;
-      if (s.stuck) text(notice, touch ? "Stuck? Hold the recover button." : "Stuck? Hold R.");
+      if (s.stuck) text(notice, touch ? "Stuck? Hold the reset button." : "Stuck? Hold R.");
     },
   };
 }

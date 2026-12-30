@@ -1,4 +1,5 @@
 import type { Vec3 } from "../core/math";
+import { roadPose, type RoadLine } from "./roadPose";
 import type { VehicleConfig } from "./types";
 import type { Pose } from "./vehicle";
 
@@ -12,7 +13,10 @@ interface Situation {
   recover: boolean;
 }
 
-/** Remembers a safe pose, notices when the car is stuck, and returns where to put it back. */
+/**
+ * Notices when the car is stuck and returns where to put it back: onto the nearest road, or with no roads
+ * given, to the last safe pose it remembers.
+ */
 export class Recovery {
   stuck: "blocked" | "upsideDown" | null = null;
   private safe: Pose;
@@ -21,8 +25,10 @@ export class Recovery {
   private held = 0;
   private blocked = 0;
   private flipped = 0;
+  private readonly ground: number;
 
-  constructor(spawn: Pose) {
+  constructor(spawn: Pose, private readonly roads: RoadLine[] = []) {
+    this.ground = spawn.y;
     this.safe = { ...spawn };
     this.target = { ...spawn };
   }
@@ -47,7 +53,8 @@ export class Recovery {
     this.held = -Infinity; // once per press
     this.blocked = this.flipped = 0;
     this.stuck = null;
-    Object.assign(this.target, this.safe);
+    if (roadPose(this.roads, s.position.x, s.position.z, s.forward.x, s.forward.z, this.target)) this.target.y = this.ground;
+    else Object.assign(this.target, this.safe);
     this.target.y += 0.3;
     return this.target;
   }

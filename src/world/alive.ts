@@ -1,6 +1,7 @@
 /** The living junction: its plan and colliders, shared by physics, traffic and rendering. No three imports. */
 import layout from "../../content/streets/alive.json";
 import type { Quat } from "../core/math";
+import type { RoadLine } from "../vehicle/roadPose";
 import type { Pose } from "../vehicle/vehicle";
 import { buildPlan, type Rect } from "./streetPlan";
 import type { TrackPiece } from "./testTrack";
@@ -8,6 +9,7 @@ import type { TrackPiece } from "./testTrack";
 export const ALIVE = layout;
 export const PLAN = buildPlan(layout.roads, layout.seed);
 export const ALIVE_SPAWN: Pose = { ...layout.spawn, y: 0.05 };
+export const ALIVE_ROADS: RoadLine[] = layout.roads.map((r) => ({ points: r.points, lane: r.width / 4 }));
 
 const turned = (yaw: number): Quat => ({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) });
 

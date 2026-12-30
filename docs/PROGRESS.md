@@ -10,6 +10,16 @@
 2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
 3. Public build: https://er-prathu.github.io/road-lafda/ (`7ce1e13`; add `?alive`). All four pages loaded without errors (2026-12-30).
 
+## Reset to road and reverse button (2026-12-30, not committed or published)
+
+Asked for after the user played: reset left the car off the road, and the phone had no visible reverse.
+
+- Reset (hold R, or the phone's RESET button) now puts the car on the nearest road, in the left lane, facing the way it was going. All three tracks.
+- The phone has a REVERSE button: it brakes if still rolling forward, then backs up. Holding brake still reverses as before.
+- Checks: type check, 77 unit and sim tests, build, and 13 browser tests (touch, game, alive, street) pass. Driven in headless Edge at phone size on `?alive`: reset from the footpath and reverse both worked, 30 fps (mobile tier cap).
+- Seen in portrait: after reversing about 6 m the camera can sit over a rickshaw queued behind the car.
+- Not verified: a real phone, a gamepad.
+
 ## Living street results (2026-12-30)
 
 All measured in headless Edge on the PC. "Phone-sized" is the mobile tier in a small window on the PC's GPU: **simulated, not a phone**. This headless browser paces frames at about 56.6 Hz (28.3 with the phone cap), so frame rates show the target is held, not how much headroom there is.

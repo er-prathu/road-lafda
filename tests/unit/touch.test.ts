@@ -19,6 +19,15 @@ describe("touch steering", () => {
 });
 
 describe("touch pedals", () => {
+  it("reverses from the reverse button without waiting, and drops the throttle", () => {
+    const c = new TouchControls();
+    c.autoGas = true;
+    c.set(1, "reverse");
+    const input = read(c, 0, 1);
+    expect(input.brake).toBe(1);
+    expect(input.throttle).toBe(0);
+  });
+
   it("steers and accelerates with separate fingers", () => {
     const c = new TouchControls();
     c.set(1, "gas");

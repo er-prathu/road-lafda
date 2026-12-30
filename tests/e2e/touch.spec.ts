@@ -58,7 +58,7 @@ for (const viewport of [LANDSCAPE, PORTRAIT]) {
     await page.setViewportSize(viewport);
     await open(page);
     const boxes = [];
-    for (const name of ["Pause", "Camera", "Recover (hold)", "Horn", "Steer left", "Steer right", "Drift", "Nitro", "Brake", "Accelerate"]) {
+    for (const name of ["Pause", "Camera", "Reset to road (hold)", "Horn", "Steer left", "Steer right", "Drift", "Nitro", "Reverse", "Brake", "Accelerate"]) {
       const box = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
       expect(Math.min(box.width, box.height), name).toBeGreaterThanOrEqual(44);
       boxes.push({ name, ...box });
@@ -104,6 +104,14 @@ test("brakes to a stop, then reverses", async ({ page }) => {
   await s.touch.slide(1, "Brake");
   await expect(page.locator("#gear")).toHaveText("R", { timeout: 15_000 });
   await expect.poll(s.speed).toBeGreaterThan(5);
+});
+
+test("the reverse button backs up from a standstill", async ({ page }) => {
+  const s = await open(page);
+  await s.touch.press(1, "Reverse");
+  await expect(page.locator("#gear")).toHaveText("R", { timeout: 15_000 });
+  await expect.poll(s.speed, { timeout: 15_000 }).toBeGreaterThan(5);
+  expect(s.errors).toEqual([]);
 });
 
 test("drops every input on a cancelled touch and on rotation", async ({ page }) => {

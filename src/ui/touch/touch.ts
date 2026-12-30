@@ -127,8 +127,9 @@ export function createTouch(container: HTMLElement, actions: TouchActions) {
     ["nitro", "Nitro", ICONS.nitro, "Nitro"],
     ["brake", "Brake", ICONS.brake, "Brake"],
     ["gas", "Accelerate", ICONS.gas, "Gas"],
+    ["reverse", "Reverse", ICONS.reverse, "Reverse"],
   ]);
-  const system = pad("system", [["recover", "Recover (hold)", ICONS.recover, ""]]);
+  const system = pad("system", [["recover", "Reset to road (hold)", ICONS.recover, "Reset"]]);
 
   // On its own above the steering thumb, so it isn't slid onto by accident.
   pad("horn-pad", [["horn", "Horn", ICONS.horn, "Horn"]]);

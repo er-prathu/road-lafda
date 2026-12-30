@@ -1,10 +1,13 @@
 /** Colliders for the art-test street. Plain data: the renderer draws it from the same layout. */
 import layout from "../../content/streets/art-slice.json";
+import type { RoadLine } from "../vehicle/roadPose";
 import type { Pose } from "../vehicle/vehicle";
 import type { TrackPiece } from "./testTrack";
 
 export const STREET = layout;
 export const STREET_SPAWN: Pose = { x: layout.spawn.x, y: 0.05, z: layout.spawn.z, yaw: 0 };
+/** Narrower than a quarter of the road, so a reset car clears the parked rickshaws. */
+export const STREET_ROADS: RoadLine[] = [{ points: [0, layout.length / 2, 0, -layout.length / 2], lane: 1.8 }];
 
 const NONE = { x: 0, y: 0, z: 0, w: 1 };
 const solid = (x: number, y: number, z: number, hx: number, hy: number, hz: number): TrackPiece => ({

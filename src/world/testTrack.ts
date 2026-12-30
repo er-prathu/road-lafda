@@ -1,6 +1,7 @@
 /** Phase 0 test track as plain data, shared by physics and rendering. */
 import { DEG, type Quat, type Vec3 } from "../core/math";
 import { GROUP, type Physics, type SurfaceName } from "../physics/world";
+import type { RoadLine } from "../vehicle/roadPose";
 import type { Pose } from "../vehicle/vehicle";
 
 export type TrackPiece = {
@@ -20,6 +21,17 @@ export const PAD_HALF = 150;
 export const OVAL = { halfStraight: 75, radius: 300 / (2 * Math.PI), width: 10 };
 
 export const SPAWN: Pose = { x: -60, y: 0.05, z: OVAL.radius, yaw: -Math.PI / 2 };
+
+/** The oval's centre line, for putting a reset car back on it. */
+export const TEST_ROADS: RoadLine[] = [{
+  lane: OVAL.width / 4,
+  closed: true,
+  points: [-1, 1].flatMap((end) => Array.from({ length: 13 }, (_, i) => {
+    const angle = (i / 12) * Math.PI;
+    return [end * (OVAL.halfStraight + OVAL.radius * Math.sin(angle)), -end * OVAL.radius * Math.cos(angle)];
+  }).flat()),
+}];
+TEST_ROADS[0]!.points.push(...TEST_ROADS[0]!.points.slice(0, 2));
 
 function box(kind: TrackPiece["kind"], surface: SurfaceName, center: Vec3, half: Vec3, rotation = NONE): TrackPiece {
   return { kind, surface, center, rotation, shape: "box", half };
