@@ -1,16 +1,16 @@
 # Progress
 
 **Current milestone:** Living street: performance pass and first slice (`?alive`), Phase 1 gate still pending
-**Status:** Committed, pushed and published (`7ce1e13`), including the crowd, goods tempo and draw-call trims. **No real phone run**
+**Status:** Committed, pushed and published (`7624ea4`), including reset-to-road, the reverse button, the crowd, goods tempo and draw-call trims. **No real phone run**
 **Last updated:** 2026-12-30
 
 ## Next action
 
 1. On the iPhone, same Wi-Fi: `http://192.168.0.122:4173/?alive&bench` (60 s), `?alive&bench=900` (15 min, for heat). Tap "Copy results" and send them. `?alive&perf` shows the live read-out.
 2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
-3. Public build: https://er-prathu.github.io/road-lafda/ (`7ce1e13`; add `?alive`). All four pages loaded without errors (2026-12-30).
+3. Public build: https://er-prathu.github.io/road-lafda/ (`7624ea4`; add `?alive`). All four pages loaded without errors (2026-12-30).
 
-## Reset to road and reverse button (2026-12-30, not committed or published)
+## Reset to road and reverse button (2026-12-30, `7624ea4`, published)
 
 Asked for after the user played: reset left the car off the road, and the phone had no visible reverse.
 
