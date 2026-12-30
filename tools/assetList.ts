@@ -14,6 +14,12 @@ export const ASSETS: Record<string, Rules> = {
     base: "VEH_Rickshaw", budget: [10_000, 3_500, 700], materials: 9, collision: true,
     wheels: { WheelF: [0, 0.2, -1], WheelRL: [-0.575, 0.2, 0.95], WheelRR: [0.575, 0.2, 0.95] },
   },
+  "veh-tempo": {
+    base: "VEH_Tempo", budget: [8_000, 3_000, 700], materials: 9, collision: true,
+    wheels: {
+      WheelFL: [-0.66, 0.26, -1.15], WheelFR: [0.66, 0.26, -1.15], WheelRL: [-0.66, 0.26, 0.95], WheelRR: [0.66, 0.26, 0.95],
+    },
+  },
   "env-vadapav": { base: "ENV_VadaPavStall_A", budget: [12_000, 1_500, 300], materials: 8, collision: true },
   "env-props": { base: "", budget: [2_500, 900, 300], materials: 5 },
   "env-person": { base: "", budget: [1_500, 700, 350], materials: 1 },

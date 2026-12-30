@@ -11,7 +11,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { STREET } from "../world/street";
 import type { Plot } from "../world/streetPlan";
 import { loadGlb } from "./assets";
-import { addShadowStandIn, Batcher, casterMaterial, place } from "./batcher";
+import { addShadowStandIn, Batcher, casterMaterial, place, flatten } from "./batcher";
 
 const FLOOR = 3.1;
 const BAY = 3;
@@ -137,6 +137,7 @@ export function detailed(
       const found = root.getObjectByName(`${base}_${wheel}`);
       if (found) holder.add(found.clone());
     }
+    if (level > 0) flatten(holder, `${base}:${level}`, standIn);
     const cheap = level < 2 ? root.getObjectByName(`${base}_LOD2`) : null;
     if (cheap) addShadowStandIn(holder, cheap, standIn);
     lod.addLevel(holder, distance);

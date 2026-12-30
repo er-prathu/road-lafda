@@ -6,7 +6,7 @@ import {
 import { loadGlb } from "../render/assets";
 import { environment } from "../render/look";
 
-const NAMES = ["veh-hatchback", "veh-rickshaw", "env-vadapav", "bld-kit"];
+const NAMES = ["veh-hatchback", "veh-rickshaw", "veh-tempo", "env-vadapav", "bld-kit"];
 
 const root = document.querySelector<HTMLElement>("#app")!;
 const renderer = new WebGLRenderer({ antialias: true });

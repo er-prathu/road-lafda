@@ -1,6 +1,6 @@
 /** Draws the living junction from its plan, and moves the rickshaws and the person each frame. */
 import {
-  BoxGeometry, BufferGeometry, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
+  BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   Quaternion, Vector3, type Object3D,
 } from "three";
 import type { Pedestrian } from "../traffic/pedestrian";
@@ -72,13 +72,13 @@ export interface AliveView {
   dispose(): void;
 }
 
-export async function buildAlive(lodScale: number, traffic: Traffic, person: Pedestrian): Promise<AliveView> {
-  const [kit, stall, rickshaw, props, people] =
-    await Promise.all(["bld-kit", "env-vadapav", "veh-rickshaw", "env-props", "env-person"].map(loadGlb));
+export async function buildAlive(lodScale: number, traffic: Traffic, walkers: Pedestrian[]): Promise<AliveView> {
+  const [kit, stall, rickshaw, tempo, props, person] =
+    await Promise.all(["bld-kit", "env-vadapav", "veh-rickshaw", "veh-tempo", "env-props", "env-person"].map(loadGlb));
   const group = new Group();
   const standIn = casterMaterial();
-  const owned: { dispose(): void }[] = [kit!, stall!, rickshaw!, props!, people!, standIn];
-  const batch = new Batcher(kit!.root);
+  const owned: { dispose(): void }[] = [kit!, stall!, rickshaw!, tempo!, props!, person!, standIn];
+  const batch = new Batcher(kit!.root, lodScale < 1);
   const wall = wallMaterial(kit!.root)!;
 
   PLAN.plots.forEach((plot, index) => drawBuilding(batch, wall, plot, index));
@@ -157,28 +157,42 @@ export async function buildAlive(lodScale: number, traffic: Traffic, person: Ped
     owned.push(item);
   }
 
-  // Rickshaws: one detail-switching model each, wheels spinning at the near level.
-  const movers = traffic.agents.map(() => {
-    const item = detailed(rickshaw!.root, "VEH_Rickshaw", ["WheelF", "WheelRL", "WheelRR"], [1.4, 2.5], lodScale, standIn);
-    const wheels = ["WheelF", "WheelRL", "WheelRR"]
-      .map((w) => item.lod.levels[0]!.object.getObjectByName(`VEH_Rickshaw_${w}`)).filter((w): w is Object3D => !!w);
+  // Traffic: one detail-switching model each, wheels spinning at the near level.
+  const models = [
+    { root: rickshaw!.root, base: "VEH_Rickshaw", wheels: ["WheelF", "WheelRL", "WheelRR"], size: [1.4, 2.5], radius: 0.2 },
+    { root: tempo!.root, base: "VEH_Tempo", wheels: ["WheelFL", "WheelFR", "WheelRL", "WheelRR"], size: [1.65, 3.4], radius: 0.26 },
+  ] as const;
+  const movers = traffic.agents.map((agent) => {
+    const model = models[agent.kind]!;
+    const item = detailed(model.root, model.base, [...model.wheels], [model.size[0], model.size[1]], lodScale, standIn);
+    const wheels = model.wheels
+      .map((w) => item.lod.levels[0]!.object.getObjectByName(`${model.base}_${w}`)).filter((w): w is Object3D => !!w);
     group.add(item.lod);
     owned.push(item);
-    return { lod: item.lod, wheels, px: 0, pz: 0, pyaw: 0, x: 0, z: 0, yaw: 0, teleports: -1, spin: 0 };
+    return { lod: item.lod, wheels, px: 0, pz: 0, pyaw: 0, x: 0, z: 0, yaw: 0, teleports: -1, spin: 0, radius: model.radius };
   });
 
-  // The person: an instanced mesh, so a crowd later is still one draw call per level.
-  const body = people!.root.getObjectByName("ENV_Person_A_LOD0") as Mesh;
-  const walker = new InstancedMesh(body.geometry, body.material, 1);
-  walker.frustumCulled = false;
-  group.add(walker);
-  owned.push(walker);
-  const shade = contactShadow(0.55, 0.55);
-  group.add(shade.mesh);
-  owned.push(shade);
+  // People: two instanced meshes (near and far) and one for the shadow patches, however many walk.
+  const crowd = [0, 1].map((level) => {
+    const body = person!.root.getObjectByName(`ENV_Person_A_LOD${level}`) as Mesh;
+    const mesh = new InstancedMesh(body.geometry, body.material, Math.max(1, walkers.length));
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    owned.push(mesh);
+    return mesh;
+  });
+  const patch = contactShadow(0.55, 0.55);
+  const patches = new InstancedMesh(patch.mesh.geometry, patch.mesh.material, Math.max(1, walkers.length));
+  patches.frustumCulled = false;
+  patches.renderOrder = patch.mesh.renderOrder;
+  group.add(patches);
+  owned.push(patch, patches);
+  // Shirt shades, multiplied over the model's own colours so nobody is a clone.
+  const shades = [0xffffff, 0xffb9a8, 0xa9c8ff, 0xfff0a0, 0xb8e6b0, 0xe0c0ff, 0x9fd8d8, 0xffd2a0].map((hex) => new Color(hex));
   const pose = { morphTargetInfluences: new Array<number>(WALK).fill(0) } as Mesh;
-  const matrix = new Matrix4(), turn = new Quaternion(), at = new Vector3(), one = new Vector3(1, 1, 1);
-  let personX = person.x, personZ = person.z, wasX = person.x, wasZ = person.z;
+  const matrix = new Matrix4(), flat = new Matrix4(), turn = new Quaternion(), at = new Vector3(), one = new Vector3(1, 1, 1);
+  const lay = new Matrix4().makeRotationFromQuaternion(patch.mesh.quaternion);
+  const trail = walkers.map((w) => ({ x: w.x, z: w.z, px: w.x, pz: w.z }));
 
   const record = () => {
     for (let i = 0; i < movers.length; i++) {
@@ -192,13 +206,16 @@ export async function buildAlive(lodScale: number, traffic: Traffic, person: Ped
       m.z = a.z;
       m.yaw = Math.atan2(-a.dx, -a.dz);
       if (jumped) [m.px, m.pz, m.pyaw] = [m.x, m.z, m.yaw];
-      m.spin += a.speed / 60 / 0.2;
+      m.spin += a.speed / 60 / m.radius;
       m.lod.visible = a.active;
     }
-    wasX = personX;
-    wasZ = personZ;
-    personX = person.x;
-    personZ = person.z;
+    for (let i = 0; i < walkers.length; i++) {
+      const t = trail[i]!;
+      t.px = t.x;
+      t.pz = t.z;
+      t.x = walkers[i]!.x;
+      t.z = walkers[i]!.z;
+    }
   };
   record();
   record();
@@ -214,20 +231,35 @@ export async function buildAlive(lodScale: number, traffic: Traffic, person: Ped
         m.lod.rotation.y = m.pyaw + turnBy * alpha;
         for (let w = 0; w < m.wheels.length; w++) m.wheels[w]!.rotation.x = -m.spin;
       }
-      at.set(wasX + (personX - wasX) * alpha, 0.04, wasZ + (personZ - wasZ) * alpha);
-      turn.setFromAxisAngle(UP, Math.atan2(-person.dx, -person.dz));
-      walker.setMatrixAt(0, matrix.compose(at, turn, one));
-      walker.instanceMatrix.needsUpdate = true;
+      let near = 0, far = 0;
       const influences = pose.morphTargetInfluences!;
-      influences.fill(0);
-      if (person.walking) {
-        const frame = (person.phase / (Math.PI * 2)) * WALK, first = Math.floor(frame) % WALK;
-        influences[first] = 1 - (frame - Math.floor(frame));
-        influences[(first + 1) % WALK] = frame - Math.floor(frame);
+      for (let i = 0; i < walkers.length; i++) {
+        const w = walkers[i]!, t = trail[i]!;
+        at.set(t.px + (t.x - t.px) * alpha, 0.04, t.pz + (t.z - t.pz) * alpha);
+        turn.setFromAxisAngle(UP, Math.atan2(-w.dx, -w.dz));
+        matrix.compose(at, turn, one);
+        const level = Math.hypot(at.x - x, at.z - z) < 25 * lodScale ? 0 : 1;
+        const mesh = crowd[level]!, slot = level === 0 ? near++ : far++;
+        mesh.setMatrixAt(slot, matrix);
+        mesh.setColorAt(slot, shades[i % shades.length]!);
+        influences.fill(0);
+        if (w.walking) {
+          const frame = (w.phase / (Math.PI * 2)) * WALK, first = Math.floor(frame) % WALK;
+          influences[first] = 1 - (frame - Math.floor(frame));
+          influences[(first + 1) % WALK] = frame - Math.floor(frame);
+        }
+        mesh.setMorphAt(slot, pose);
+        patches.setMatrixAt(i, flat.copy(lay).setPosition(at.x, 0.05, at.z));
       }
-      walker.setMorphAt(0, pose);
-      if (walker.morphTexture) walker.morphTexture.needsUpdate = true;
-      shade.mesh.position.set(at.x, 0.05, at.z);
+      for (let level = 0; level < 2; level++) {
+        const mesh = crowd[level]!;
+        mesh.count = level === 0 ? near : far;
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        if (mesh.morphTexture) mesh.morphTexture.needsUpdate = true;
+      }
+      patches.count = walkers.length;
+      patches.instanceMatrix.needsUpdate = true;
       for (let i = 0; i < instanced.length; i++) instanced[i]!.update(x, z);
     },
     dispose: () => owned.forEach((item) => item.dispose()),

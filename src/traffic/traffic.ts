@@ -12,6 +12,8 @@ export interface Player { x: number; z: number; vx: number; vz: number; dx: numb
 
 export interface Agent {
   route: number;
+  /** Index into KINDS. */
+  kind: number;
   s: number;
   speed: number;
   /** Sideways offset from the lane, positive to the driver's left. */
@@ -33,7 +35,11 @@ export interface Agent {
 
 export interface TrafficEvent { kind: "honkBack" | "giveWay" | "nearMiss"; agent: number }
 
-export const HALF_LENGTH = 1.35, HALF_WIDTH = 0.66;
+/** Autorickshaw and goods tempo. */
+export const KINDS = [
+  { halfLength: 1.35, halfWidth: 0.66, mass: 450 },
+  { halfLength: 1.75, halfWidth: 0.78, mass: 900 },
+] as const;
 /** Extra room behind the player's car, where the chase camera sits. */
 const CAMERA_ROOM = 4;
 const ACCEL = 1.8, BRAKE = 6, GAP = 1.6, RESPAWN_DISTANCE = 80;
@@ -57,7 +63,7 @@ export class Traffic {
     for (let i = 0; i < count; i++) {
       const route = i % routes.length;
       const agent: Agent = {
-        route, s: 0, speed: 0, lateral: 0, x: 0, z: 0, dx: 0, dz: 1, active: true, stopIndex: 0, waiting: 0,
+        route, kind: i % 3 === 2 ? 1 : 0, s: 0, speed: 0, lateral: 0, x: 0, z: 0, dx: 0, dz: 1, active: true, stopIndex: 0, waiting: 0,
         yielding: 0, hit: 0, blocked: 0, missArmed: false, crossing: false, teleports: 0,
       };
       // Spread along the route, never on top of the player or each other.
@@ -93,14 +99,15 @@ export class Traffic {
   /** Free distance in front of `agent` before something it must stop for. */
   private gap(agent: Agent, player: Player): number {
     let free = Infinity;
+    const own = KINDS[agent.kind]!;
     const look = (x: number, z: number, halfAlong: number, halfAcross: number) => {
       const rx = x - agent.x, rz = z - agent.z;
       const along = rx * agent.dx + rz * agent.dz, across = Math.abs(rx * agent.dz - rz * agent.dx);
-      if (along > 0 && along < 25 && across < HALF_WIDTH + halfAcross + 0.25) {
-        free = Math.min(free, along - HALF_LENGTH - halfAlong - GAP);
+      if (along > 0 && along < 25 && across < own.halfWidth + halfAcross + 0.25) {
+        free = Math.min(free, along - own.halfLength - halfAlong - GAP);
       }
     };
-    for (const other of this.agents) if (other !== agent && other.active) look(other.x, other.z, HALF_LENGTH, HALF_WIDTH);
+    for (const other of this.agents) if (other !== agent && other.active) look(other.x, other.z, KINDS[other.kind]!.halfLength, KINDS[other.kind]!.halfWidth);
     // The player's footprint as seen along this agent's own axes.
     const along = Math.abs(player.dx * agent.dx + player.dz * agent.dz);
     const across = Math.abs(player.dx * agent.dz - player.dz * agent.dx);
@@ -112,18 +119,19 @@ export class Traffic {
     let coming = false;
     for (let d = 2; d <= 8 && !coming; d += 2) {
       const next = sample(this.paths[agent.route]!, agent.s + d, this.ahead);
-      coming = inJunction(next.x, next.z, 1.4);
+      coming = inJunction(next.x, next.z, own.halfLength + 0.05);
     }
-    const here = inJunction(agent.x, agent.z, 1.4);
+    const here = inJunction(agent.x, agent.z, own.halfLength + 0.05);
     if (!here && !coming) agent.crossing = false;
     else if (!agent.crossing) {
       const eastWest = Math.abs(agent.dx) > 0.7, turning = this.turning(agent);
       const busy = !here && agent.blocked < 9 && (inJunction(player.x, player.z, 2.5) || this.agents.some((o) =>
-        o !== agent && o.active && (o.crossing || inJunction(o.x, o.z, 1.4)) &&
+        o !== agent && o.active && (o.crossing || inJunction(o.x, o.z, KINDS[o.kind]!.halfLength + 0.05)) &&
         (turning || this.turning(o) || (Math.abs(o.dx) > 0.7) !== eastWest)));
       if (!busy) agent.crossing = true;
       else {
-        const toLine = eastWest ? Math.abs(agent.x) - JUNCTION_X - 1.4 : Math.abs(agent.z) - JUNCTION_Z - 1.4;
+        const line = own.halfLength + 0.05;
+        const toLine = eastWest ? Math.abs(agent.x) - JUNCTION_X - line : Math.abs(agent.z) - JUNCTION_Z - line;
         free = Math.min(free, Math.max(0, toLine - 0.3));
       }
     }
@@ -195,7 +203,7 @@ export class Traffic {
     const rx = a.x - player.x, rz = a.z - player.z;
     const ahead = rx * player.dx + rz * player.dz, side = Math.abs(rx * player.dz - rz * player.dx);
     const closing = Math.hypot(player.vx - a.dx * a.speed, player.vz - a.dz * a.speed);
-    const beside = side < HALF_WIDTH + player.halfWidth + 1;
+    const beside = side < KINDS[a.kind]!.halfWidth + player.halfWidth + 1;
     if (Math.abs(ahead) < 2 && beside && closing > 8) a.missArmed = true;
     else if (a.missArmed && Math.abs(ahead) > 4) {
       a.missArmed = false;

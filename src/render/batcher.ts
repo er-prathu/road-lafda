@@ -18,12 +18,16 @@ const ONE = new Vector3(1, 1, 1);
 /** At a distance, several materials collapse into one so a cell is a few draw calls. */
 const FAR_MATERIALS: Record<string, string>[] = [
   {},
-  { MAT_Chrome: "MAT_PaintedMetal", MAT_LampFront: "MAT_Matte" },
+  {
+    MAT_Chrome: "MAT_Matte", MAT_LampFront: "MAT_Matte", MAT_PaintedMetal: "MAT_Matte", MAT_Fabric: "MAT_Matte",
+  },
   {
     MAT_Chrome: "MAT_Matte", MAT_LampFront: "MAT_Matte", MAT_PaintedMetal: "MAT_Matte", MAT_Fabric: "MAT_Matte",
     MAT_Glass: "MAT_Matte",
   },
 ];
+
+const NEAR_LEAN: Record<string, string> = { MAT_Chrome: "MAT_PaintedMetal", MAT_LampFront: "MAT_Matte" };
 
 /** What each module throws a shadow with, in its own frame (fronts face -Z): centre and size. */
 const CASTERS: Record<string, [number, number, number, number, number, number]> = {
@@ -87,6 +91,44 @@ function outline(standIn: Object3D, material: Material): BufferGeometry {
   return geometry;
 }
 
+/** Away from the camera nothing moves separately: one mesh per material, shared by every copy. */
+const flattened = new WeakMap<Material, Map<string, Mesh[]>>();
+
+export function flatten(holder: Object3D, key: string, owner: Material): void {
+  let cache = flattened.get(owner);
+  if (!cache) {
+    flattened.set(owner, (cache = new Map()));
+    const owned = cache;
+    owner.addEventListener("dispose", () => owned.forEach((meshes) => meshes.forEach((mesh) => mesh.geometry.dispose())));
+  }
+  let meshes = cache.get(key);
+  if (!meshes) {
+    holder.updateMatrixWorld(true);
+    const undo = holder.matrixWorld.clone().invert(), byMaterial = new Map<Material, BufferGeometry[]>();
+    holder.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      const material = node.material as Material;
+      let parts = byMaterial.get(material);
+      if (!parts) byMaterial.set(material, (parts = []));
+      parts.push(place(node.geometry, undo.clone().multiply(node.matrixWorld), null));
+    });
+    meshes = [...byMaterial].map(([material, parts]) => {
+      for (const part of parts) {
+        for (const name of Object.keys(part.attributes)) {
+          if (!parts.every((other) => name in other.attributes)) part.deleteAttribute(name);
+        }
+      }
+      const mesh = new Mesh(mergeGeometries(parts)!, material);
+      parts.forEach((part) => part.dispose());
+      mesh.receiveShadow = true;
+      return mesh;
+    });
+    cache.set(key, meshes);
+  }
+  holder.clear();
+  holder.add(...meshes.map((mesh) => mesh.clone()));
+}
+
 /** Makes `object` throw its shadow with a cheaper stand-in, which must share its frame. One draw call. */
 export function addShadowStandIn(object: Object3D, standIn: Object3D, material: Material): void {
   object.traverse((node) => {
@@ -107,8 +149,12 @@ export class Batcher {
   private readonly casters: BufferGeometry[] = [];
   private readonly materials = new Map<string, Material>();
   private readonly box = new BoxGeometry(1, 1, 1);
+  /** Far-material table per level. */
+  private remap = FAR_MATERIALS;
 
-  constructor(private readonly kit: Object3D) {
+  /** `lean` also merges near chrome and lamp glass, for screens where the draw calls matter more. */
+  constructor(private readonly kit: Object3D, lean = false) {
+    if (lean) this.remap = [NEAR_LEAN, FAR_MATERIALS[1]!, FAR_MATERIALS[2]!];
     kit.updateMatrixWorld(true);
     kit.traverse((node) => {
       if (node instanceof Mesh) {
@@ -128,7 +174,7 @@ export class Batcher {
     if (!this.cells.has(cell)) this.cells.set(cell, new Vector3((i + 0.5) * CELL, 0, (j + 0.5) * CELL));
     for (let l = 0; l < LEVELS; l++) {
       if (level >= 0 && l !== level) continue;
-      const mapped = this.materials.get(FAR_MATERIALS[l]![material.name] ?? "") ?? material;
+      const mapped = this.materials.get(this.remap[l]![material.name] ?? "") ?? material;
       const key = `${cell}:${l}:${mapped.uuid}`;
       let batch = this.batches.get(key);
       if (!batch) this.batches.set(key, (batch = { cell, level: l, material: mapped, parts: [] }));

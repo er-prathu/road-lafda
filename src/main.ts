@@ -71,8 +71,10 @@ async function start(root: HTMLElement): Promise<void> {
   // Traffic and the person are simulation; the living street's view reads them.
   const traffic = alive ? new Traffic(ALIVE.traffic.routes, ALIVE.traffic.vehicles[tier.name], ALIVE.traffic.cruise, ALIVE.seed, spawn) : null;
   const bodies = traffic ? new TrafficBodies(physics, traffic) : null;
-  const person = alive ? new Pedestrian(ALIVE.pedestrian.points, ALIVE.pedestrian.speed) : null;
-  const view = traffic && person ? await buildAlive(tier.lodScale, traffic, person) : null;
+  const people = alive
+    ? ALIVE.pedestrians.walkers.slice(0, ALIVE.pedestrians.count[tier.name]).map((w) => new Pedestrian(w.points, w.speed))
+    : [];
+  const view = traffic ? await buildAlive(tier.lodScale, traffic, people) : null;
   const street = view ?? (onStreet ? await buildStreet(tier.lodScale) : null);
   root.replaceChildren();
   const scene = new GameScene(root, track, config, tier, stress, model, street);
@@ -119,10 +121,10 @@ async function start(root: HTMLElement): Promise<void> {
   let hornHeld = false, hornWait = 0, engines = 0;
   /** Everything on the street that isn't the player's car, one tick before the car moves. */
   const liveTick = (horn: boolean) => {
-    if (!traffic || !person || !bodies) return;
+    if (!traffic || !bodies) return;
     readPlayer();
     traffic.tick(TICK, player);
-    person.tick(TICK, player);
+    for (let i = 0; i < people.length; i++) people[i]!.tick(TICK, player);
     hornWait = Math.max(0, hornWait - TICK);
     if (horn && !hornHeld && hornWait === 0) {
       hornWait = 1.2;
@@ -133,7 +135,7 @@ async function start(root: HTMLElement): Promise<void> {
       if (event.kind !== "nearMiss") sound.beep(1 - Math.hypot(a.x - player.x, a.z - player.z) / 40);
       subtitles?.say(event.kind);
     }
-    if (person.dodged) subtitles?.say("dodged");
+    for (let i = 0; i < people.length; i++) if (people[i]!.dodged) subtitles?.say("dodged");
     bodies.tick(player);
   };
   const overlay = stress ? root.appendChild(Object.assign(document.createElement("pre"), { className: "stress" })) : null;

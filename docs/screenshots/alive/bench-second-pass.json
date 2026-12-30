@@ -1,0 +1,42 @@
+{
+ "label": "alive",
+ "query": "alive",
+ "note": "Headless Edge on the PC. 'phoneSizedOnPc' is simulated, not a real device. Frame rates in this file are NOT usable: another process held the GPU at about 93%. Triangles and draw calls are valid.",
+ "desktop1080p": {
+  "done": true,
+  "seconds": 33,
+  "fps": 17.5,
+  "low1Fps": 8.6,
+  "worstMs": 116.8,
+  "worstTriangles": 495922,
+  "worstCalls": 258,
+  "meanTriangles": 381165,
+  "meanCalls": 177,
+  "worstView": "z -50, x 2.5",
+  "views": 40,
+  "tier": "high",
+  "scale": 1,
+  "textureMB": 53,
+  "viewport": "1920x1080",
+  "pixelRatio": 1
+ },
+ "phoneSizedOnPc": {
+  "done": true,
+  "seconds": 33,
+  "fps": 29.9,
+  "low1Fps": 23.8,
+  "worstMs": 66.8,
+  "worstTriangles": 424558,
+  "worstCalls": 232,
+  "meanTriangles": 308147,
+  "meanCalls": 152,
+  "worstView": "z -50, x 2.5",
+  "views": 40,
+  "tier": "mobile",
+  "scale": 1,
+  "textureMB": 41,
+  "viewport": "874x402",
+  "pixelRatio": 3
+ },
+ "errors": []
+}

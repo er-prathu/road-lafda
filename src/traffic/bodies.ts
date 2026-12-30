@@ -5,9 +5,9 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import { TICK } from "../core/loop";
 import { GROUP, type Physics } from "../physics/world";
-import { HALF_LENGTH, HALF_WIDTH, type Player, type Traffic } from "./traffic";
+import { KINDS, type Player, type Traffic } from "./traffic";
 
-const MASS = 450, HEIGHT = 0.8, RECOVER = 4, HIDDEN = -50;
+const HEIGHT = 0.8, RECOVER = 4, HIDDEN = -50;
 
 export class TrafficBodies {
   private readonly bodies: RAPIER.RigidBody[];
@@ -18,11 +18,12 @@ export class TrafficBodies {
   private readonly turn = { x: 0, y: 0, z: 0, w: 1 };
 
   constructor(physics: Physics, private readonly traffic: Traffic) {
-    this.bodies = traffic.agents.map(() => {
+    this.bodies = traffic.agents.map((agent) => {
+      const size = KINDS[agent.kind]!;
       const body = physics.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()
         .setCanSleep(false).enabledRotations(false, true, false));
-      physics.world.createCollider(RAPIER.ColliderDesc.cuboid(HALF_WIDTH, HEIGHT, HALF_LENGTH)
-        .setMass(MASS).setFriction(0.3).setCollisionGroups(GROUP.traffic), body);
+      physics.world.createCollider(RAPIER.ColliderDesc.cuboid(size.halfWidth, HEIGHT, size.halfLength)
+        .setMass(size.mass).setFriction(0.3).setCollisionGroups(GROUP.traffic), body);
       return body;
     });
     this.seen = traffic.agents.map(() => -1);
@@ -67,8 +68,9 @@ export class TrafficBodies {
       const rx = player.x - a.x + (player.vx - a.dx * a.speed) * TICK * 5;
       const rz = player.z - a.z + (player.vz - a.dz * a.speed) * TICK * 5;
       const along = Math.abs(player.dx * a.dx + player.dz * a.dz), across = Math.abs(player.dx * a.dz - player.dz * a.dx);
-      const close = Math.abs(rx * a.dx + rz * a.dz) < HALF_LENGTH + along * player.halfLength + across * player.halfWidth + 0.3 &&
-        Math.abs(rx * a.dz - rz * a.dx) < HALF_WIDTH + along * player.halfWidth + across * player.halfLength + 0.3;
+      const size = KINDS[a.kind]!;
+      const close = Math.abs(rx * a.dx + rz * a.dz) < size.halfLength + along * player.halfLength + across * player.halfWidth + 0.3 &&
+        Math.abs(rx * a.dz - rz * a.dx) < size.halfWidth + along * player.halfWidth + across * player.halfLength + 0.3;
       this.soften(i, close);
       if (close) {
         this.commanded[i]!.x = (a.x - body.translation().x) / TICK;

@@ -3,7 +3,7 @@ import camera from "../../content/camera.json";
 import layout from "../../content/streets/alive.json";
 import { createRng } from "../../src/core/rng";
 import { Pedestrian } from "../../src/traffic/pedestrian";
-import { HALF_LENGTH, Traffic, type Player } from "../../src/traffic/traffic";
+import { KINDS, Traffic, type Player } from "../../src/traffic/traffic";
 import { BAY, buildPlan, DEPTH, distanceToSegment, inside, segmentsOf } from "../../src/world/streetPlan";
 
 const DT = 1 / 60;
@@ -80,6 +80,7 @@ describe("traffic", () => {
         }
       }
       expect(worst, `seed ${seed} closest centres`).toBeGreaterThan(1.3);
+      expect(t.agents.some((a) => a.kind === 1)).toBe(true);
       expect(longest, `seed ${seed} longest wait`).toBeLessThan(40);
       for (const distance of moved) expect(distance).toBeGreaterThan(1000);
     }
@@ -91,7 +92,7 @@ describe("traffic", () => {
     const block = player(a.x + a.dx * 15, a.z + a.dz * 15);
     for (let i = 0; i < 600; i++) t.tick(DT, block);
     expect(a.speed).toBeLessThan(0.2);
-    expect((block.x - a.x) * a.dx + (block.z - a.z) * a.dz).toBeGreaterThan(HALF_LENGTH + 2);
+    expect((block.x - a.x) * a.dx + (block.z - a.z) * a.dz).toBeGreaterThan(KINDS[0].halfLength + 2);
 
     a.active = false;
     let previous = false;
@@ -107,7 +108,7 @@ describe("traffic", () => {
     const a = t.agents[0]!;
     const car = player(a.x + a.dx * 20, a.z + a.dz * 20, 0, 0, a.dx, a.dz);
     for (let i = 0; i < 900; i++) t.tick(DT, car);
-    const nose = (car.x - a.x) * a.dx + (car.z - a.z) * a.dz - HALF_LENGTH;
+    const nose = (car.x - a.x) * a.dx + (car.z - a.z) * a.dz - KINDS[0].halfLength;
     expect(nose).toBeGreaterThan(camera.distance + 1.5);
   });
 
@@ -125,6 +126,21 @@ describe("traffic", () => {
 });
 
 describe("pedestrian", () => {
+  const walker = layout.pedestrians.walkers[0]!;
+
+  it("keeps every walker off the carriageway, out of the buildings and clear of the stalls", () => {
+    const plan = buildPlan(layout.roads, layout.seed);
+    for (const w of layout.pedestrians.walkers) {
+      const p = new Pedestrian(w.points, w.speed);
+      for (let i = 0; i < 60 * 120; i++) {
+        p.tick(DT, AWAY);
+        for (const s of segmentsOf(layout.roads)) expect(distanceToSegment(s, p.x, p.z)).toBeGreaterThan(s.road.width / 2 + 0.3);
+        for (const wall of plan.walls) expect(inside(wall, p.x, p.z, 0.25)).toBe(false);
+        for (const stall of layout.stalls) expect(Math.abs(p.x - stall.x) < 0.55 && Math.abs(p.z - stall.z) < 1).toBe(false);
+      }
+    }
+  });
+
   /** Signed clearance between the person (radius 0.3) and the car's outline. */
   const clearance = (p: Pedestrian, c: Player) => {
     const rx = p.x - c.x, rz = p.z - c.z;
@@ -136,7 +152,7 @@ describe("pedestrian", () => {
     const rng = createRng(5);
     let worst = Infinity;
     for (let run = 0; run < 1000; run++) {
-      const p = new Pedestrian(layout.pedestrian.points, layout.pedestrian.speed);
+      const p = new Pedestrian(walker.points, walker.speed);
       for (let i = 0, n = Math.floor(rng() * 1200); i < n; i++) p.tick(DT, AWAY);
       const angle = rng() * Math.PI * 2, speed = 2 + rng() * 45;
       const dx = Math.cos(angle), dz = Math.sin(angle);
@@ -154,7 +170,7 @@ describe("pedestrian", () => {
   });
 
   it("is held clear of a parked car that appears on them, and walks otherwise", () => {
-    const p = new Pedestrian(layout.pedestrian.points, layout.pedestrian.speed);
+    const p = new Pedestrian(walker.points, walker.speed);
     const start = { x: p.x, z: p.z };
     for (let i = 0; i < 300; i++) p.tick(DT, AWAY);
     expect(Math.hypot(p.x - start.x, p.z - start.z)).toBeGreaterThan(4);

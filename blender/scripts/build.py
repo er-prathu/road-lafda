@@ -15,6 +15,7 @@ import lib  # noqa: E402
 ASSETS = {  # module: GLB name
     "hatchback": "veh-hatchback",
     "rickshaw": "veh-rickshaw",
+    "tempo": "veh-tempo",
     "vadapav": "env-vadapav",
     "building_kit": "bld-kit",
     "props": "env-props",

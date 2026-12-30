@@ -25,6 +25,7 @@ test("the living junction loads, drives and reacts to the horn", async ({ page }
 });
 
 test("benchmark mode reports every view", async ({ page }) => {
+  test.setTimeout(120_000);
   const errors = watch(page);
   await page.goto("/?alive&bench=4&tier=mobile"); // the phone caps
   await expect.poll(async () => JSON.parse(await page.locator("#app").getAttribute("data-bench") ?? "{}").done ?? false,

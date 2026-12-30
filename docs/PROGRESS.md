@@ -1,14 +1,14 @@
 # Progress
 
 **Current milestone:** Living street: performance pass and first slice (`?alive`), Phase 1 gate still pending
-**Status:** Built and tested on the PC, uncommitted. **No real phone run**
+**Status:** First slice committed (`9b69248`), pushed and published. Crowd, goods tempo and fewer draw calls added since, **uncommitted and not published**. **No real phone run**
 **Last updated:** 2026-12-30
 
 ## Next action
 
 1. On the iPhone, same Wi-Fi: `http://192.168.0.122:4173/?alive&bench` (60 s), `?alive&bench=900` (15 min, for heat). Tap "Copy results" and send them. `?alive&perf` shows the live read-out.
 2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
-3. Public build: https://er-prathu.github.io/road-lafda/ (commit `e83f63c`, does not have this work).
+3. Public build: https://er-prathu.github.io/road-lafda/ (`9b69248`; add `?alive`). All four pages loaded without errors (2026-12-30).
 
 ## Living street results (2026-12-30)
 
@@ -36,7 +36,18 @@ Raw results and screenshots: `docs/screenshots/alive/`. `node tools/bench.mjs <l
 
 Built: kit LOD1/LOD2 with 24 m cells, shadow stand-ins, shared textures, lighter car on mobile, quality setting and performance overlay, benchmark mode. Junction from `content/streets/alive.json` through `world/streetPlan.ts` (takes road polylines like the map graph), left-hand rickshaws, horn (H or the touch button), one walking person, scooters, palms and banyans, new shop signs and station board, barricades, synthesised ambience, subtitle reactions.
 
-Not built from the plan: other vehicle types, a crowd (only one person; 40 not measured), dogs, monsoon.
+### Second pass (after `9b69248`)
+
+Added: up to 10 walkers (7 on phones, 4 on low), a goods tempo in every third traffic slot, merged distant vehicle parts, merged chrome and lamp materials on phones. Fixed: mirrored rear plate on the rickshaw.
+
+| `?alive`, worst view | Triangles | Draw calls |
+|---|---|---|
+| 1080p | 495,922 (was 481,802) | 258 (was 271) |
+| Phone-sized (simulated) | 424,558 (was 421,502) | 232 (was 240) |
+
+Still over the phone plan of 200 calls and 411k. Cells of 32 m or 40 m reach 210 or 193 calls but pass the 450k triangle cap, so they were not used. **Frame rates from this pass are not usable:** something else held the GPU at about 93% and even the untouched test track dropped to 45 fps (1% low 15). Checks: 73 unit and simulation tests, 18 browser tests (one passed on rerun after hitting its 30 s limit, since raised), asset validator, type check, build.
+
+Not built from the plan: a 40-person crowd, moving scooters, cars or buses, dogs, monsoon.
 
 ## Art upgrade results (2026-12-30)
 
