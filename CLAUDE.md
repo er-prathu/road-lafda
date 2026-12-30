@@ -12,7 +12,7 @@ Tagline: **Race Kam, Lafda Zyada!**
 
 ## Commands
 
-`npm run dev`, `check`, `test`, `test:e2e`, `build`; `npm run map:build`, `map:test`, `map:fetch`.
+`npm run dev`, `check`, `test`, `test:e2e`, `build`; `npm run map:build`, `map:test`, `map:fetch`; `assets:build`, `assets:check`.
 `map:fetch` replaces the data snapshot, so run it only when the user wants newer data.
 
 ## Never break these
@@ -67,6 +67,8 @@ Tagline: **Race Kam, Lafda Zyada!**
 | `docs/VEHICLE_PHYSICS.md` | Anything about driving or the camera |
 | `docs/MAP_PIPELINE.md` | Map data, chunks, roads, navigation data |
 | `docs/BLENDER_PIPELINE.md` | Creating or exporting models |
+| `docs/ALIVE_PLAN.md` | Current milestone: traffic, people, the junction street |
+| `docs/ART_PLAN.md` | Art direction, asset upgrades, the `?street` slice |
 | `docs/MEME_ENGINE.md` | Commentary, voice lines, subtitles |
 | `docs/PERFORMANCE_BUDGET.md` | Rendering, loading, memory |
 | `docs/ASSET_MANIFEST.md` | Adding any asset |

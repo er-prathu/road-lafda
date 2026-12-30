@@ -1,14 +1,73 @@
 # Progress
 
-**Current milestone:** Phase 1, driving feel and phone check (hard gate)
-**Status:** Features built and tested on the PC; **waiting for the user's drive, the iPhone test and outside testers**
-**Last updated:** 2026-12-29
+**Current milestone:** Living street: performance pass and first slice (`?alive`), Phase 1 gate still pending
+**Status:** Built and tested on the PC, uncommitted. **No real phone run**
+**Last updated:** 2026-12-30
 
 ## Next action
 
-1. The user checks that a controlled 3 s drift is learnable in about 5 minutes, and whether sound is heard on the iPhone.
-2. Three of four outside testers want another lap. Log feedback in the `VEHICLE_PHYSICS.md` tuning log (two rounds left).
-3. No map work until the user says it is fun.
+1. On the iPhone, same Wi-Fi: `http://192.168.0.122:4173/?alive&bench` (60 s), `?alive&bench=900` (15 min, for heat). Tap "Copy results" and send them. `?alive&perf` shows the live read-out.
+2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
+3. Public build: https://er-prathu.github.io/road-lafda/ (commit `e83f63c`, does not have this work).
+
+## Living street results (2026-12-30)
+
+All measured in headless Edge on the PC. "Phone-sized" is the mobile tier in a small window on the PC's GPU: **simulated, not a phone**. This headless browser paces frames at about 56.6 Hz (28.3 with the phone cap), so frame rates show the target is held, not how much headroom there is.
+
+| Scene, worst view | Draw calls | Triangles with shadows | FPS / 1% low | Textures (estimate) |
+|---|---|---|---|---|
+| `?street` before, 1080p | 219 | 1,157,548 | 56.6 / 55.2 | 67 MB |
+| `?street` after, 1080p | 180 | 328,300 | 56.6 / 55.2 | 53 MB |
+| `?street` before, phone-sized | 219 | 1,157,620 | 28.3 / 27.8 | 55 MB |
+| `?street` after, phone-sized | 175 | 299,094 | 28.3 / 27.8 | 41 MB |
+| `?alive`, 1080p (40 views) | 271 | 481,802 | 56.7 / 55.2 | 53 MB |
+| `?alive`, phone-sized (40 views) | 240 | 421,502 | 28.3 / 27.7 | 41 MB |
+
+`?alive` is inside the caps (phone 300 calls / 450k; PC 350 / 900k) but over the plan's phone targets of 200 calls (240) and 411k (422k).
+
+Raw results and screenshots: `docs/screenshots/alive/`. `node tools/bench.mjs <label> alive` repeats the run.
+
+| Check | Result |
+|---|---|
+| Type check, asset validator, production build | Pass |
+| Unit and simulation tests | 72 pass: left-hand lanes, 3 x 30 simulated minutes of traffic without overlap or jam, 1,000 charges at the pedestrian without contact, ramming a rickshaw |
+| Browser tests (Edge) | 18 pass, including `?alive`, horn reply and bench mode |
+| Not checked | Real iPhone, real gamepad, sound by ear, Marathi by a fluent reader, a person driving the junction |
+
+Built: kit LOD1/LOD2 with 24 m cells, shadow stand-ins, shared textures, lighter car on mobile, quality setting and performance overlay, benchmark mode. Junction from `content/streets/alive.json` through `world/streetPlan.ts` (takes road polylines like the map graph), left-hand rickshaws, horn (H or the touch button), one walking person, scooters, palms and banyans, new shop signs and station board, barricades, synthesised ambience, subtitle reactions.
+
+Not built from the plan: other vehicle types, a crowd (only one person; 40 not measured), dogs, monsoon.
+
+## Art upgrade results (2026-12-30)
+
+| Check | Result |
+|---|---|
+| Type check, production build | Pass |
+| Unit and simulation tests | 60 pass |
+| Browser tests (Edge) | 16 pass, including the street |
+| Validator | All four files pass (budgets raised for stall and kit, D-034) |
+| `?street`, 1080p, headless Edge | 57-60 fps; up to 219 draw calls and 1.15M triangles (earlier 74 / 393k was the end of the drive only). **Over the mobile budget** |
+| Test track `?stress` on PC | 298 draw calls, 512k triangles: over the mobile budget |
+| Not checked | iPhone, real gamepad, sign spelling by a Marathi reader |
+
+## Phase 3 first pass (replaced by the upgrade above)
+
+| Check | Result |
+|---|---|
+| Type check, production build | Pass |
+| Unit and simulation tests | 60 pass, including 10 validator cases |
+| Browser tests (Edge) | 15 pass: model loads, fallback works, viewer loads all four, wheels move |
+| Validator | All four files pass |
+| PC, 1080p, headless Edge | 60 fps, 59.5 1% low, 51 draw calls, 7,608 triangles |
+| `?stress` on PC | 29.7 fps over 0.4 min; 284 draw calls, 458,936 triangles |
+| Not checked | iPhone, real gamepad, the public build (not republished) |
+
+| Asset | Triangles LOD0 / 1 / 2 | Shipped |
+|---|---|---|
+| Hatchback | 2,406 / 662 / 218 | 96 KB |
+| Autorickshaw | 1,216 / 352 / 140 | 49 KB |
+| Vada pav stall | 888 / 296 / 48 | 39 KB |
+| Building kit, 12 modules | up to 384 each | 63 KB |
 
 ## Phase 1 results
 

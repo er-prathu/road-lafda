@@ -103,3 +103,8 @@ A phase fails if it misses the target by more than 10%, or gets 10% worse withou
 | 2026-12-29 | 1 | Same PC, 844x390 touch emulation, `?stress` | Mobile | 29.7 | n/a | 300 | 455,884 | 0.10 ms | 25 s only; not a phone measurement |
 | 2026-12-29 | 1 | iPhone 16 Pro, `?stress`, portrait, dev server | Mobile | 29.1 | lowest 27 | 283 | 455,068 | 1.35 ms | Early reading after 0.2 min only; worst frame 45 ms; 15-minute run still needed |
 | 2026-12-29 | 1 | iPhone 16 Pro, `?stress`, portrait, dev server, 15.1 min | Mobile | 29.8 | lowest 22 (half-second window, not a 1% low) | 279 | 454,780 | 2.65 ms | Pass: within 10% of 30; worst frame 46 ms |
+| 2026-12-30 | 3 | Same PC, 1080p, Edge headless | High | 60 | 59.5 | 51 | 7,608 | 0.11 ms | 60 s drive with the Blender hatchback; worst 16.9 ms |
+| 2026-12-30 | 3 | Same PC, 1080p, Edge headless, `?street` with upgraded assets | High | 60 | 59.4 | 74 | 393,304 | 0.16 ms | Before upgrade on the same street: 51 draw calls, 21,242 triangles. Textures about 77 MB. No phone run |
+| 2026-12-30 | 3 | Same PC, `?street`, sampled each second (corrects the row above, read at the end of the drive) | High and Mobile emulation | 57; mobile 28-29 of 30 | n/a | up to 219 | up to 1,148,292 | 0.15 ms | **Over the mobile budget.** 969k at spawn |
+| 2026-12-30 | 4 | Same PC, Edge headless, `?street` after optimisation, 30 views | High / Mobile (simulated) | 56.6 / 28.3 (frame-paced) | 55.2 / 27.8 | 180 / 175 | 328,300 / 299,094 | n/a | Was 219 and 1.16M. Textures about 53 / 41 MB |
+| 2026-12-30 | 4 | Same PC, Edge headless, `?alive`, 40 views | High / Mobile (simulated) | 56.7 / 28.3 (frame-paced) | 55.2 / 27.7 | 271 / 240 | 481,802 / 421,502 | n/a | No real phone run |

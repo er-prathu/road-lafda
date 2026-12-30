@@ -1,0 +1,42 @@
+{
+ "label": "optimised",
+ "query": "street",
+ "note": "Headless Edge on the PC. 'phoneSizedOnPc' is simulated, not a real device.",
+ "desktop1080p": {
+  "done": true,
+  "seconds": 33,
+  "fps": 56.6,
+  "low1Fps": 55.2,
+  "worstMs": 18.4,
+  "worstTriangles": 328300,
+  "worstCalls": 180,
+  "meanTriangles": 257534,
+  "meanCalls": 132,
+  "worstView": "z 50, x -2",
+  "views": 30,
+  "tier": "high",
+  "scale": 1,
+  "textureMB": 53,
+  "viewport": "1920x1080",
+  "pixelRatio": 1
+ },
+ "phoneSizedOnPc": {
+  "done": true,
+  "seconds": 33,
+  "fps": 28.3,
+  "low1Fps": 27.8,
+  "worstMs": 36,
+  "worstTriangles": 299094,
+  "worstCalls": 175,
+  "meanTriangles": 213417,
+  "meanCalls": 124,
+  "worstView": "z 50, x -2",
+  "views": 30,
+  "tier": "mobile",
+  "scale": 1,
+  "textureMB": 41,
+  "viewport": "874x402",
+  "pixelRatio": 3
+ },
+ "errors": []
+}

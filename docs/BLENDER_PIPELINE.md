@@ -22,6 +22,8 @@ Blender 5.3.1 at `D:\blender\blender.exe`, driven through Blender MCP or backgro
 
 Switch at 40 m and 120 m; hide or merge at 350 m.
 
+Current per-file limits are in `tools/assetList.ts`; raises are logged in `DECISIONS.md` (D-034). Art direction and method: `ART_PLAN.md`.
+
 ## Scene rules
 
 - Metric, scale 1.0. Z up in Blender; the exporter converts to Y up.

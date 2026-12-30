@@ -1,10 +1,10 @@
 /** Phase 0 test track as plain data, shared by physics and rendering. */
 import { DEG, type Quat, type Vec3 } from "../core/math";
-import type { Physics, SurfaceName } from "../physics/world";
+import { GROUP, type Physics, type SurfaceName } from "../physics/world";
 import type { Pose } from "../vehicle/vehicle";
 
 export type TrackPiece = {
-  kind: "ground" | "wall" | "post" | "ramp" | "strip" | "bump";
+  kind: "ground" | "wall" | "post" | "ramp" | "strip" | "bump" | "solid" | "prop";
   surface: SurfaceName;
   center: Vec3;
   rotation: Quat;
@@ -59,7 +59,7 @@ export function testTrack(): TrackPiece[] {
 
 export function addTrack(physics: Physics, pieces: TrackPiece[]): void {
   for (const p of pieces) {
-    if (p.shape === "box") physics.addBox(p.center, p.half, p.rotation, p.surface);
+    if (p.shape === "box") physics.addBox(p.center, p.half, p.rotation, p.surface, p.kind === "prop" ? GROUP.prop : GROUP.static);
     else physics.addCylinder(p.center, p.halfHeight, p.radius, p.rotation, p.surface);
   }
 }

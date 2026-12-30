@@ -1,10 +1,13 @@
 /** Quality tiers from PERFORMANCE_BUDGET.md, and the rule that trades sharpness for frame rate. */
-export interface Tier { name: "high" | "mobile" | "low"; fps: number; pixelRatio: number; shadowSize: number }
+/** `lodScale` shortens the distances at which detail drops. `lightCar` uses the coarser full-detail car. */
+export interface Tier {
+  name: "high" | "mobile" | "low"; fps: number; pixelRatio: number; shadowSize: number; lodScale: number; lightCar: boolean;
+}
 
 export const TIERS: Record<Tier["name"], Tier> = {
-  high: { name: "high", fps: 60, pixelRatio: 1, shadowSize: 2048 },
-  mobile: { name: "mobile", fps: 30, pixelRatio: 1.35, shadowSize: 1024 },
-  low: { name: "low", fps: 30, pixelRatio: 0.7, shadowSize: 0 },
+  high: { name: "high", fps: 60, pixelRatio: 1, shadowSize: 2048, lodScale: 1, lightCar: false },
+  mobile: { name: "mobile", fps: 30, pixelRatio: 1.35, shadowSize: 1024, lodScale: 0.75, lightCar: true },
+  low: { name: "low", fps: 30, pixelRatio: 0.7, shadowSize: 0, lodScale: 0.55, lightCar: true },
 };
 
 /** `?tier=` locks a tier. Otherwise touch screens start on mobile and everything else on high. */

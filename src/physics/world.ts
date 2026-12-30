@@ -14,7 +14,9 @@ export const SURFACES = {
 export type SurfaceName = keyof typeof SURFACES;
 
 /** High 16 bits: membership. Low 16 bits: what it collides with. */
-export const GROUP = { static: 0x0001_ffff, player: 0x0002_ffff } as const;
+export const GROUP = { static: 0x0001_ffff, player: 0x0002_ffff, traffic: 0x0004_ffff, prop: 0x0008_ffff } as const;
+/** Wheel rays and the camera feel only the fixed world, so the car never rides or zooms in on traffic. */
+const STATIC_ONLY = 0xffff_0001;
 
 export interface RayHit { distance: number; normal: Vec3; surface: Surface }
 
@@ -33,8 +35,8 @@ export class Physics {
     this.world.timestep = TICK;
   }
 
-  addBox(center: Vec3, half: Vec3, rotation: Quat, surface: SurfaceName): void {
-    this.addStatic(RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z), center, rotation, surface);
+  addBox(center: Vec3, half: Vec3, rotation: Quat, surface: SurfaceName, group: number = GROUP.static): void {
+    this.addStatic(RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z), center, rotation, surface, group);
   }
 
   /** `rotation` turns the cylinder's +Y axis to where it should point. */
@@ -42,8 +44,8 @@ export class Physics {
     this.addStatic(RAPIER.ColliderDesc.cylinder(halfHeight, radius), center, rotation, surface);
   }
 
-  private addStatic(desc: RAPIER.ColliderDesc, center: Vec3, rotation: Quat, surface: SurfaceName): void {
-    desc.setTranslation(center.x, center.y, center.z).setRotation(rotation).setCollisionGroups(GROUP.static);
+  private addStatic(desc: RAPIER.ColliderDesc, center: Vec3, rotation: Quat, surface: SurfaceName, group: number = GROUP.static): void {
+    desc.setTranslation(center.x, center.y, center.z).setRotation(rotation).setCollisionGroups(group);
     this.surfaces.set(this.world.createCollider(desc).handle, SURFACES[surface]);
   }
 
@@ -57,7 +59,7 @@ export class Physics {
     Object.assign(this.ray.origin, origin);
     Object.assign(this.ray.dir, dir);
     const hit = this.world.castRayAndGetNormal(
-      this.ray, maxDistance, true, undefined, undefined, undefined, exclude);
+      this.ray, maxDistance, true, undefined, STATIC_ONLY, undefined, exclude);
     if (!hit) return false;
     out.distance = hit.timeOfImpact;
     out.normal.x = hit.normal.x;
@@ -75,7 +77,7 @@ export class Physics {
     this.sweep.y = to.y - from.y;
     this.sweep.z = to.z - from.z;
     const hit = this.world.castShape(from, this.identity, this.sweep, ball, 0, 1, true,
-      undefined, undefined, undefined, exclude);
+      undefined, STATIC_ONLY, undefined, exclude);
     return hit ? hit.time_of_impact : 1;
   }
 

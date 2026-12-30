@@ -58,7 +58,7 @@ for (const viewport of [LANDSCAPE, PORTRAIT]) {
     await page.setViewportSize(viewport);
     await open(page);
     const boxes = [];
-    for (const name of ["Pause", "Camera", "Recover (hold)", "Steer left", "Steer right", "Drift", "Nitro", "Brake", "Accelerate"]) {
+    for (const name of ["Pause", "Camera", "Recover (hold)", "Horn", "Steer left", "Steer right", "Drift", "Nitro", "Brake", "Accelerate"]) {
       const box = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
       expect(Math.min(box.width, box.height), name).toBeGreaterThanOrEqual(44);
       boxes.push({ name, ...box });

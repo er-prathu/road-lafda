@@ -37,3 +37,14 @@ a { color: #8fd0ff; }
 .stress { position: absolute; left: 8px; top: calc(env(safe-area-inset-top) + 104px); margin: 0; padding: 4px 8px; background: #000a; font-size: 11px; }
 /* The visible height on phones, whatever the browser toolbars are doing. */
 #app { height: 100dvh; position: relative; }
+.perf, .bench { position: absolute; background: #000b; border-radius: 6px; padding: 6px 8px; font-size: 11px; z-index: 5; }
+.perf { left: 10px; top: calc(env(safe-area-inset-top) + 104px); }
+.bench { left: 50%; top: 40%; transform: translateX(-50%); max-width: 94%; }
+.perf[hidden] { display: none; }
+.perf pre, .bench pre { margin: 0 0 4px; white-space: pre-wrap; }
+.perf select, .bench button { font: inherit; }
+.subtitle { position: absolute; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: 46%; text-align: center; background: #000b; border-radius: 8px; padding: 6px 14px; pointer-events: none; }
+.subtitle b { display: block; font-size: 17px; }
+.subtitle small { opacity: 0.75; }
+.subtitle[hidden] { display: none; }
+@media (max-width: 600px) { .subtitle { top: 110px; max-width: 80%; } }

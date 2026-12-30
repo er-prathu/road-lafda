@@ -2,7 +2,7 @@
 import settings from "../../../content/touch.json";
 import { emptyInput, type DriveInput } from "../../vehicle/types";
 
-export type Zone = "gas" | "brake" | "nitro" | "drift" | "left" | "right" | "recover";
+export type Zone = "gas" | "brake" | "nitro" | "drift" | "left" | "right" | "recover" | "horn";
 
 /**
  * Progressive steering: full lock takes longer at speed, and letting go or changing side returns quickly.
@@ -89,6 +89,7 @@ export class TouchControls {
     out.handbrake = this.held.has("drift");
     out.nitro = this.held.has("nitro") && !brake;
     out.recover = this.held.has("recover");
+    out.horn = this.held.has("horn");
     return out;
   }
 }

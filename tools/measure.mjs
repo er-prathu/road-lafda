@@ -4,6 +4,7 @@ import { chromium } from "@playwright/test";
 import { preview } from "vite";
 
 const headed = process.argv.includes("--headed");
+const prefix = process.argv.find((a) => a.startsWith("--prefix="))?.slice(9) ?? "phase1";
 const server = await preview({ preview: { port: 4174, strictPort: true }, logLevel: "error" });
 const browser = await chromium.launch({
   channel: "msedge", headless: !headed, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"],
@@ -23,7 +24,7 @@ try {
     return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown";
   });
 
-  const shot = (name) => page.screenshot({ path: `docs/screenshots/phase1-${name}.png` });
+  const shot = (name) => page.screenshot({ path: `docs/screenshots/${prefix}-${name}.png` });
   const hold = async (keys, ms) => {
     for (const k of keys) await page.keyboard.down(k);
     await page.waitForTimeout(ms);

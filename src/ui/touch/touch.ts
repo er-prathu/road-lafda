@@ -14,6 +14,7 @@ export interface TouchActions {
   camera(): void;
   repair(): void;
   mute(): boolean; // returns the new muted state
+  perf(): void; // show or hide the performance read-out
   pause(paused: boolean): void;
 }
 
@@ -129,6 +130,9 @@ export function createTouch(container: HTMLElement, actions: TouchActions) {
   ]);
   const system = pad("system", [["recover", "Recover (hold)", ICONS.recover, ""]]);
 
+  // On its own above the steering thumb, so it isn't slid onto by accident.
+  pad("horn-pad", [["horn", "Horn", ICONS.horn, "Horn"]]);
+
   const slider = button("steering slider", "Steering slider", ICONS.slider, "", root);
   const knob = div("knob", slider);
   let finger: number | null = null;
@@ -195,6 +199,10 @@ export function createTouch(container: HTMLElement, actions: TouchActions) {
   item("Resume", () => setPaused(false));
   item("Repair car", () => {
     actions.repair();
+    setPaused(false);
+  });
+  item("Performance read-out", () => {
+    actions.perf();
     setPaused(false);
   });
   item("Sound: on", (self) => (self.textContent = `Sound: ${actions.mute() ? "off" : "on"}`));

@@ -1,0 +1,42 @@
+{
+ "label": "alive",
+ "query": "alive",
+ "note": "Headless Edge on the PC. 'phoneSizedOnPc' is simulated, not a real device.",
+ "desktop1080p": {
+  "done": true,
+  "seconds": 33,
+  "fps": 56.7,
+  "low1Fps": 55.2,
+  "worstMs": 18.2,
+  "worstTriangles": 481802,
+  "worstCalls": 271,
+  "meanTriangles": 373970,
+  "meanCalls": 179,
+  "worstView": "z -50, x 2.5",
+  "views": 40,
+  "tier": "high",
+  "scale": 1,
+  "textureMB": 53,
+  "viewport": "1920x1080",
+  "pixelRatio": 1
+ },
+ "phoneSizedOnPc": {
+  "done": true,
+  "seconds": 33,
+  "fps": 28.3,
+  "low1Fps": 27.7,
+  "worstMs": 36.2,
+  "worstTriangles": 421502,
+  "worstCalls": 240,
+  "meanTriangles": 303699,
+  "meanCalls": 165,
+  "worstView": "z -50, x 2.5",
+  "views": 40,
+  "tier": "mobile",
+  "scale": 1,
+  "textureMB": 41,
+  "viewport": "874x402",
+  "pixelRatio": 3
+ },
+ "errors": []
+}

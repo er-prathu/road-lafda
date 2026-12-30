@@ -1,0 +1,40 @@
+{
+  "note": "Art test street. The layout is invented to judge assets; it is not surveyed Panvel geometry.",
+  "length": 150,
+  "roadHalf": 4.2,
+  "frontage": 6.9,
+  "spawn": { "x": -2, "z": 68 },
+  "buildings": {
+    "left": [
+      { "z": 72, "bays": ["Shop", "Shutter", "Shop", "Shutter"], "floors": 2, "tint": "#f0ddb4", "sign": "Chai" },
+      { "z": 58, "bays": ["Gate", "Shutter", "Shop"], "floors": 3, "tint": "#d9a08c", "sign": "Store" },
+      { "z": 47, "bays": ["Shutter", "Shop", "Shop"], "floors": 1, "tint": "#b9cfc4", "sign": "Mobile" },
+      { "z": 36, "bays": ["Shop", "Shop", "Shutter", "Gate"], "floors": 3, "tint": "#efe6d2", "sign": "Medical" },
+      { "z": 22, "bays": ["Shutter", "Shop", "Shutter"], "floors": 2, "tint": "#e6c07f", "sign": "Tyre" },
+      { "z": 11, "bays": ["Shop", "Gate", "Shutter", "Shop"], "floors": 2, "tint": "#c4cbe0", "sign": "Chai" },
+      { "z": -3, "bays": ["Shutter", "Shop", "Shop"], "floors": 3, "tint": "#f0ddb4", "sign": "Store" },
+      { "z": -14, "bays": ["Shop", "Shutter", "Gate", "Shop"], "floors": 2, "tint": "#d9a08c", "sign": "Mobile" },
+      { "z": -28, "bays": ["Shop", "Shutter", "Shop"], "floors": 3, "tint": "#b9cfc4", "sign": "Medical" },
+      { "z": -39, "bays": ["Gate", "Shop", "Shutter", "Shop"], "floors": 1, "tint": "#efe6d2", "sign": "Tyre" },
+      { "z": -53, "bays": ["Shutter", "Shop", "Shop", "Shutter"], "floors": 2, "tint": "#e6c07f", "sign": "Store" },
+      { "z": -67, "bays": ["Shop", "Shutter"], "floors": 3, "tint": "#c4cbe0", "sign": "Chai" }
+    ],
+    "right": [
+      { "z": 74, "bays": ["Shutter", "Shop", "Gate"], "floors": 3, "tint": "#c4cbe0", "sign": "Medical" },
+      { "z": 63, "bays": ["Shop", "Shop", "Shutter", "Shop"], "floors": 2, "tint": "#e6c07f", "sign": "Mobile" },
+      { "z": 49, "bays": ["Shop", "Shutter", "Gate"], "floors": 2, "tint": "#efe6d2", "sign": "Tyre" },
+      { "z": 38, "bays": ["Shutter", "Shop", "Shutter", "Shop"], "floors": 3, "tint": "#d9a08c", "sign": "Chai" },
+      { "z": 24, "bays": ["Gate", "Shop", "Shop"], "floors": 1, "tint": "#f0ddb4", "sign": "Store" },
+      { "z": 13, "bays": ["Shop", "Shutter", "Shop"], "floors": 3, "tint": "#b9cfc4", "sign": "Medical" },
+      { "z": 2, "bays": ["Shutter", "Gate", "Shop", "Shutter"], "floors": 2, "tint": "#e6c07f", "sign": "Mobile" },
+      { "z": -12, "bays": ["Shop", "Shop", "Shutter"], "floors": 2, "tint": "#c4cbe0", "sign": "Tyre" },
+      { "z": -23, "bays": ["Shutter", "Shop", "Gate", "Shop"], "floors": 3, "tint": "#efe6d2", "sign": "Chai" },
+      { "z": -37, "bays": ["Shop", "Shutter", "Shop"], "floors": 2, "tint": "#f0ddb4", "sign": "Store" },
+      { "z": -48, "bays": ["Gate", "Shop", "Shutter", "Shop"], "floors": 3, "tint": "#d9a08c", "sign": "Medical" },
+      { "z": -62, "bays": ["Shutter", "Shop", "Shop"], "floors": 2, "tint": "#b9cfc4", "sign": "Mobile" }
+    ]
+  },
+  "stalls": [{ "side": "left", "z": 52 }, { "side": "right", "z": -8 }],
+  "rickshaws": [{ "x": 3.5, "z": 57, "yaw": 0.05 }, { "x": -3.5, "z": 30, "yaw": -0.04 }, { "x": 3.5, "z": -30, "yaw": 0.02 }],
+  "poles": [66, 41, 16, -9, -34, -59]
+}

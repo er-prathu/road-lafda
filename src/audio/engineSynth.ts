@@ -36,7 +36,14 @@ export function createEngineSound(idleRpm: number) {
     tyres.gain.value = 0;
     source.connect(band).connect(tyres).connect(master);
     source.start();
-    return { master, filter, engine, oscillators, noise, band, tyres };
+    // Distant town noise, silent until a street asks for it.
+    const town = ctx.createBiquadFilter();
+    town.type = "lowpass";
+    town.frequency.value = 420;
+    const hum = ctx.createGain();
+    hum.gain.value = 0;
+    source.connect(town).connect(hum).connect(master);
+    return { master, filter, engine, oscillators, noise, band, tyres, hum };
   };
 
   const unlock = () => {
@@ -50,7 +57,51 @@ export function createEngineSound(idleRpm: number) {
   const gestures = ["keydown", "pointerdown", "pointerup", "touchend"] as const;
   for (const type of gestures) addEventListener(type, unlock);
 
+  /** One short tone that slides from `from` to `to` hertz. */
+  const tone = (type: OscillatorType, from: number, to: number, seconds: number, volume: number, delay = 0) => {
+    if (!context || !parts) return;
+    const start = context.currentTime + delay;
+    const osc = context.createOscillator(), gain = context.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.linearRampToValueAtTime(to, start + seconds);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+    gain.gain.setValueAtTime(volume, start + seconds * 0.8);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+    osc.connect(gain).connect(parts.master);
+    osc.start(start);
+    osc.stop(start + seconds + 0.05);
+  };
+  let chirp = 3, farHorn = 6;
+
   return {
+    /** The player's two-note horn. */
+    horn(): void {
+      tone("square", 415, 415, 0.45, 0.09);
+      tone("square", 520, 520, 0.45, 0.07);
+    },
+    /** A rickshaw's thinner beep, twice; `closeness` 0..1. */
+    beep(closeness: number): void {
+      if (closeness <= 0.02) return;
+      tone("square", 760, 720, 0.12, 0.08 * closeness, 0.25);
+      tone("square", 760, 720, 0.16, 0.08 * closeness, 0.45);
+    },
+    /** Street sound: a low hum that swells near engines, birds and far-off horns. */
+    ambience(dt: number, nearby: number, random: () => number): void {
+      if (!context || !parts || context.state !== "running") return;
+      parts.hum.gain.setTargetAtTime(0.06 + Math.min(1, nearby) * 0.16, context.currentTime, 0.3);
+      if ((chirp -= dt) <= 0) {
+        chirp = 2 + random() * 6;
+        const pitch = 2400 + random() * 1400;
+        for (let i = 0; i < 3; i++) tone("sine", pitch, pitch * 1.3, 0.07, 0.025, i * 0.11);
+      }
+      if ((farHorn -= dt) <= 0) {
+        farHorn = 7 + random() * 14;
+        const pitch = 330 + random() * 260;
+        tone("triangle", pitch, pitch, 0.25 + random() * 0.4, 0.02);
+      }
+    },
     update(rpm: number, throttle: number, slide: number, boosting: boolean): void {
       if (!context || !parts) return;
       const now = context.currentTime;

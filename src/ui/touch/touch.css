@@ -23,12 +23,17 @@
   box-shadow: 0 0 18px var(--glow, #ffffff66), inset 0 0 14px var(--glow, #ffffff44);
 }
 
-.touch .steering, .touch .pedals, .touch .system { position: absolute; pointer-events: auto; touch-action: none; }
+.touch .steering, .touch .pedals, .touch .system, .touch .horn-pad { position: absolute; pointer-events: auto; touch-action: none; }
 .touch .arrows { display: flex; gap: 10px; left: var(--edge-left); bottom: var(--edge-bottom); }
 .touch .arrows .key { width: var(--arrow); height: var(--arrow); }
 .touch .slider { position: absolute; left: var(--edge-left); bottom: var(--edge-bottom); width: 200px; height: var(--arrow); }
 .touch .slider svg { width: 70%; opacity: 0.55; }
 .touch .knob { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: #ffffffaa; }
+
+/* Above the steering thumb. */
+.touch .horn-pad { left: var(--edge-left); bottom: calc(var(--edge-bottom) + var(--arrow) + 18px); }
+.touch .horn-pad button { width: 56px; height: 56px; border-radius: 50%; }
+.touch .horn-pad svg { width: 52%; height: 52%; }
 
 /* Drift and brake on the left, nitro and gas on the right. */
 .touch .pedals {

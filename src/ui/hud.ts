@@ -23,7 +23,7 @@ export function createHud(container: HTMLElement, touch: boolean) {
     dial.append(speed, " km/h · gear ", gear, nitro, status);
     const help = make("div", { className: "help" });
     help.append(
-      "WASD / arrows drive · Space handbrake · Shift nitro · hold R recover · B repair · C camera · M sound · F1 tuning · ",
+      "WASD / arrows drive · Space handbrake · Shift nitro · hold R recover · H horn · B repair · C camera · M sound · F1 tuning · F2 performance · ",
       make("a", { href: "./map.html", textContent: "Panvel map" }),
     );
     container.append(help);

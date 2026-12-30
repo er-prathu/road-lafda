@@ -1,0 +1,18 @@
+{
+ "desktop-1080p": {
+  "loadMs": 1295,
+  "avgFps": 60,
+  "low1Fps": 59.4,
+  "worstMs": 16.9,
+  "perf": "fps 60  worst 16.8 ms  tick 0.16 ms\ndraw calls 74  triangles 393304",
+  "errors": []
+ },
+ "mobile-emulated": {
+  "loadMs": 1078,
+  "avgFps": 60,
+  "low1Fps": 59.4,
+  "worstMs": 16.9,
+  "perf": "fps 30  worst 33.5 ms  tick 0.11 ms\ndraw calls 73  triangles 392344",
+  "errors": []
+ }
+}

@@ -21,7 +21,7 @@ export function createInput(
       out.brake = Math.max(k.brake, t?.brake ?? 0, p?.brake ?? 0);
       out.handbrake = k.handbrake || (t?.handbrake ?? false) || (p?.handbrake ?? false);
       out.nitro = k.nitro || (t?.nitro ?? false) || (p?.nitro ?? false);
-      out.horn = k.horn;
+      out.horn = k.horn || (t?.horn ?? false);
       out.recover = k.recover || (t?.recover ?? false) || (p?.recover ?? false);
       return out;
     },

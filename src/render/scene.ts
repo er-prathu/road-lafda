@@ -1,18 +1,20 @@
 import {
-  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog,
-  GridHelper, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, Quaternion, Scene, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog,
+  GridHelper, Group, HemisphereLight, Mesh, MeshStandardMaterial, PCFShadowMap, Quaternion, Scene, Vector3, WebGLRenderer,
   type Camera,
 } from "three";
 import { lerp } from "../core/math";
 import type { VehicleConfig, VehicleState } from "../vehicle/types";
 import { OVAL, PAD_HALF, type TrackPiece } from "../world/testTrack";
-import { buildCar } from "./carModel";
+import type { CarModel } from "./assets";
+import { environment, HAZE, SUN_COLOUR, SUN_DIRECTION, skyDome } from "./look";
+import { contactShadow } from "./street";
 import { createEffects } from "./effects";
 import type { Tier } from "./quality";
 import { addStressScene } from "./stress";
 
 const COLOURS: Record<TrackPiece["kind"], number> = {
-  ground: 0x4a4f57, wall: 0xb8b2a6, post: 0xff7a1a, ramp: 0x8c8f99, strip: 0x8a6a43, bump: 0xe8c547,
+  ground: 0x4a4f57, wall: 0xb8b2a6, post: 0xff7a1a, ramp: 0x8c8f99, strip: 0x8a6a43, bump: 0xe8c547, solid: 0, prop: 0,
 };
 
 /** The car's pose at one tick. Rendering blends the last two. */
@@ -41,10 +43,14 @@ export function capture(out: Snapshot, state: VehicleState): void {
 
 export class GameScene {
   readonly renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  private scene = new Scene();
+  readonly scene = new Scene();
   private sun = new DirectionalLight(0xfff0d8, 2.4);
-  private model: ReturnType<typeof buildCar>;
   private effects: ReturnType<typeof createEffects>;
+  /** Soft patch under the car: grounds it even where the sun shadow is faint or switched off. */
+  private contact: ReturnType<typeof contactShadow>;
+  private sky: ReturnType<typeof skyDome> | null = null;
+  private onStreet = false;
+  private readonly sunOffset = new Vector3(30, 60, 20);
   private readonly ground = new Vector3();
   private disposables: { dispose(): void }[] = [];
   /** Interpolated pose of the car in the current frame. */
@@ -53,6 +59,7 @@ export class GameScene {
 
   constructor(
     container: HTMLElement, track: TrackPiece[], private config: VehicleConfig, private tier: Tier, stress: boolean,
+    private model: CarModel, street: { group: Group; dispose(): void } | null = null,
   ) {
     const renderer = this.renderer;
     renderer.shadowMap.enabled = tier.shadowSize > 0;
@@ -60,23 +67,47 @@ export class GameScene {
     renderer.domElement.ariaLabel = "Test track";
     container.append(renderer.domElement);
 
-    this.scene.background = new Color(0x9fc4e8);
-    this.scene.fog = new Fog(0x9fc4e8, 120, 420);
-    this.scene.add(new HemisphereLight(0xcfe4ff, 0x55504a, 1.4));
+    // Paint, glass and chrome need something to reflect.
+    const sky = environment(renderer);
+    this.scene.environment = sky.texture;
+    this.scene.environmentIntensity = street ? 0.55 : 0.35;
+    this.disposables.push(sky);
+    if (street) {
+      renderer.toneMapping = ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      this.sky = skyDome(300);
+      this.scene.add(this.sky);
+      this.disposables.push(this.sky.geometry, this.sky.material);
+      this.scene.fog = new Fog(HAZE, 60, 260);
+      this.scene.add(new HemisphereLight(0xc4d8f2, 0x8a7258, 1.25));
+      this.sun.color.set(SUN_COLOUR);
+      this.sun.intensity = 3.1;
+      this.sunOffset.copy(SUN_DIRECTION).multiplyScalar(70);
+    } else {
+      this.scene.background = new Color(0x9fc4e8);
+      this.scene.fog = new Fog(0x9fc4e8, 120, 420);
+      this.scene.add(new HemisphereLight(0xcfe4ff, 0x55504a, 1.2));
+    }
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.setScalar(tier.shadowSize || 512);
     const cam = this.sun.shadow.camera;
-    cam.left = cam.bottom = -18;
-    cam.right = cam.top = 18;
+    cam.left = cam.bottom = street ? -26 : -18;
+    cam.right = cam.top = street ? 26 : 18;
     cam.far = 200;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.02;
     this.scene.add(this.sun, this.sun.target);
 
+    this.onStreet = !!street;
     this.addTrackMeshes(track);
-    this.addMarkings();
-    this.model = buildCar(config);
+    if (street) {
+      this.scene.add(street.group);
+      this.disposables.push(street);
+    } else this.addMarkings();
     this.scene.add(this.model.car);
+    this.contact = contactShadow(config.body.width, config.body.length);
+    this.scene.add(this.contact.mesh);
+    this.disposables.push(this.contact);
     this.effects = createEffects(this.scene);
     this.disposables.push(this.model, this.effects);
     if (stress) this.disposables.push(addStressScene(this.scene));
@@ -99,6 +130,7 @@ export class GameScene {
   private addTrackMeshes(track: TrackPiece[]): void {
     const materials = new Map<TrackPiece["kind"], MeshStandardMaterial>();
     for (const piece of track) {
+      if (piece.kind === "solid" || piece.kind === "prop") continue; // physics only
       let material = materials.get(piece.kind);
       if (!material) materials.set(piece.kind, (material = this.material(COLOURS[piece.kind])));
       const geometry = piece.shape === "box"
@@ -107,7 +139,10 @@ export class GameScene {
       const mesh = this.mesh(geometry, material);
       mesh.position.copy(piece.center);
       mesh.quaternion.set(piece.rotation.x, piece.rotation.y, piece.rotation.z, piece.rotation.w);
-      if (piece.kind === "ground") mesh.castShadow = false;
+      if (piece.kind === "ground") {
+        mesh.castShadow = false;
+        if (this.onStreet) mesh.position.y -= 0.03; // under the street's own surfaces, so they don't flicker
+      }
     }
   }
 
@@ -193,8 +228,14 @@ export class GameScene {
       wheel.tyre.rotation.x = -lerp(a.spin, b.spin, alpha);
     });
 
-    this.sun.position.set(this.position.x + 30, 60, this.position.z + 20);
+    this.sun.position.copy(this.position).add(this.sunOffset);
     this.sun.target.position.copy(this.position);
+    this.sky?.position.copy(this.position);
+    // Flat on the road under the car, turned with it, gone when it jumps.
+    this.ground.set(0, 0, -1).applyQuaternion(this.rotation);
+    this.contact.mesh.position.set(this.position.x, 0.04, this.position.z);
+    this.contact.mesh.rotation.y = Math.atan2(-this.ground.x, -this.ground.z);
+    this.contact.mesh.visible = this.position.y < 0.5;
   }
 
   render(camera: Camera): void {
