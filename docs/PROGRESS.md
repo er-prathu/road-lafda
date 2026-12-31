@@ -1,7 +1,7 @@
 # Progress
 
 **Current milestone:** Living street: performance pass and first slice (`?alive`), Phase 1 gate still pending
-**Status:** Committed, pushed and published (`7624ea4`), including reset-to-road, the reverse button, the crowd, goods tempo and draw-call trims. **No real phone run**
+**Status:** Committed, pushed and published (`7624ea4`), including reset-to-road, the reverse button, the crowd, goods tempo and draw-call trims. **First real iPhone benchmark done (2026-12-31)**
 **Last updated:** 2026-12-30
 
 ## Next action
@@ -9,6 +9,17 @@
 1. On the iPhone, same Wi-Fi: `http://192.168.0.122:4173/?alive&bench` (60 s), `?alive&bench=900` (15 min, for heat). Tap "Copy results" and send them. `?alive&perf` shows the live read-out.
 2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
 3. Public build: https://er-prathu.github.io/road-lafda/ (`7624ea4`; add `?alive`). All four pages loaded without errors (2026-12-30).
+
+## First real iPhone benchmark (2026-12-31)
+
+`?alive&bench`, 60 s, portrait, iPhone on iOS 18.7: **29.6 fps average, 1% low 15.1, worst frame 250 ms**, at most 206 draw calls and 414,024 triangles. The user also reports reset and reverse work.
+
+- Average holds the 30 fps mobile cap, and calls and triangles are inside their limits.
+- The stutters are not explained. The bench itself jumps the car every 1.5 s, and a screenshot or app switch can also stall a frame.
+- Still not done: the 15-minute run (heat), landscape, sound by ear.
+- Added after that run (not committed or published): `?bench` now traces frames over 50 ms (`src/debug/slowFrames.ts`), with the cause it can see: new shader, new upload, after a jump, game code, or outside game code. PC run: no slow frames at either size (`bench-slow-trace.json`), so only the phone can show the causes.
+- Second iPhone run with the trace (Wi-Fi): 29.1 fps, 1% low 21.7, worst 47 ms, **no frame over 50 ms**. The earlier 250 ms stall did not recur, so its cause stays unknown; an interruption such as the screenshot is possible but not shown.
+
 
 ## Reset to road and reverse button (2026-12-30, `7624ea4`, published)
 

@@ -170,16 +170,21 @@ async function start(root: HTMLElement): Promise<void> {
     : null;
   let textureMB = 0;
   let last = performance.now();
+  const work = { simMs: 0, renderMs: 0, ticks: 0, shaders: 0, geometries: 0, textures: 0 }; // read by `?bench`
   let drive = emptyInput();
 
   const frame = (now: number) => {
     requestAnimationFrame(frame);
     if (now - last < minFrame) return;
-    const dt = Math.min((now - last) / 1000, 0.25);
+    const ms = now - last;
+    const dt = Math.min(ms / 1000, 0.25);
     last = now;
+    const began = performance.now();
+    work.ticks = 0;
 
     for (let steps = paused ? 0 : stepper.advance(dt); steps > 0; steps--) {
       const begin = performance.now();
+      work.ticks++;
       drive = input.read(TICK, vehicle.state.speed, vehicle.state.gear);
       if (drive.horn && !hornHeld) sound.horn();
       liveTick(drive.horn);
@@ -199,6 +204,7 @@ async function start(root: HTMLElement): Promise<void> {
       }
     }
 
+    const simulated = performance.now();
     scene.update(previous, current, stepper.alpha);
     view?.update(scene.position.x, scene.position.z, stepper.alpha);
     subtitles?.tick(paused ? 0 : dt);
@@ -215,7 +221,15 @@ async function start(root: HTMLElement): Promise<void> {
     for (let i = 0; i < 4; i++) if (state.wheels[i]!.contact) slide = Math.max(slide, Math.abs(state.wheels[i]!.slipAngle) - 0.14);
     sound.update(state.rpm, drive.throttle, Math.abs(state.speed) > 3 ? slide : 0, state.boosting);
     scene.render(chase.camera);
-    bench?.frame(dt, scene.renderer.info.render.calls, scene.renderer.info.render.triangles);
+    if (bench) {
+      const info = scene.renderer.info;
+      work.simMs = simulated - began;
+      work.renderMs = performance.now() - simulated;
+      work.shaders = info.programs?.length ?? 0;
+      work.geometries = info.memory.geometries;
+      work.textures = info.memory.textures;
+      bench.frame(dt, ms, info.render.calls, info.render.triangles, work);
+    }
     seconds += dt;
     frames++;
     if (telemetry.frame(dt)) {

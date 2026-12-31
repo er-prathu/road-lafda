@@ -12,7 +12,7 @@ Items only people can settle. Don't mark one done without real feedback, and don
 | 6 | The user approves the look of each Blender asset and the `?street` slice | Phase 3 | **Approved by the user, 2026-12-30** |
 | 7 | A Marathi reader checks every sign (`blender/textures/signs.png`) | Phase 3 | Pending |
 | 8 | 15-minute iPhone run on `?street` and `?stress`; the earlier pass used the old car | Phase 3 | Pending |
-| 9 | `?alive&bench=900` on the iPhone; report the copied results | Living street | Pending |
+| 9 | `?alive&bench=900` on the iPhone; report the copied results | Living street | Partly: 60 s run done 2026-12-31 (29.6 fps, 1% low 15.1); 15 minutes pending |
 | 10 | Drive the junction: traffic feels fair, horn and near misses are funny, nothing blocks the camera | Living street | Pending |
 | 11 | Listen to the horn and ambience | Living street | Pending |
 | 12 | A Marathi reader checks the lines in `content/memes/street.json` and the new signs | Living street | Pending |
