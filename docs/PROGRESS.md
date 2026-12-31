@@ -1,7 +1,7 @@
 # Progress
 
 **Current milestone:** Living street: performance pass and first slice (`?alive`), Phase 1 gate still pending
-**Status:** Committed, pushed and published (`12c7815`), including reset-to-road, the reverse button, the crowd, goods tempo and draw-call trims. **First real iPhone benchmark done (2026-12-31)**
+**Status:** Committed, pushed and published (`12c7815`), including reset-to-road, the reverse button, the crowd, goods tempo and draw-call trims. **First real iPhone benchmark done (2026-12-31). Living traffic and the Local Sutli time trial are built locally, not committed or published**
 **Last updated:** 2026-12-30
 
 ## Next action
@@ -9,6 +9,26 @@
 1. On the iPhone, same Wi-Fi: `http://192.168.0.122:4173/?alive&bench` (60 s), `?alive&bench=900` (15 min, for heat). Tap "Copy results" and send them. `?alive&perf` shows the live read-out.
 2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
 3. Public build: https://er-prathu.github.io/road-lafda/ (`12c7815`; add `?alive`). All four pages loaded without errors (2026-12-30).
+
+## Living traffic and "Local Sutli!" (2026-12-31, not committed or published)
+
+Asked for: enrich the invented junction and add the first mission. The real map stays pending and external playtesting stays incomplete.
+
+- Traffic: cars, a bus, scooters with riders, rickshaws and tempos (12 high / 9 phone / 5 low). Lane changes and overtaking behind blinking indicators, pull-overs, sudden stops with hazards and scooter cut-ins (only well ahead of a moving player), dogs crossing when the road is quiet. Instanced car/bus/scooter drawing, far vehicles not drawn, far bodies parked.
+- Time trial: `?alive`, "Local Sutli!" button or Enter. 9 checkpoints, 3-2-1, 90 s limit, drift (-1 s, 1.2 s slide) and near-miss (-0.5 s) credits up to 8 s, failure on time or a battered car, result screen, instant restart (same street each run), best time in `localStorage`. Free drive is unchanged; Esc or Quit returns to it.
+- Reactions: event-driven with per-kind cooldowns, signature line first; lines are spoken by the device's Hindi/Marathi (or Indian English) voice through the browser's speech engine (`audio/voice.ts`), with a synthesised jingle where no such voice exists; switch with the on-screen button or J. No recordings. Speech not yet heard on any device.
+- Reusable for the real map: `missions/timeTrial.ts` and `memes/reactions.ts` take plain numbers and events; traffic takes route polylines (junction size and lane-change limits in `traffic.ts` are still specific to this street).
+
+| Measure (headless Edge on the PC) | Desktop 1080p | Phone-sized (simulated) |
+|---|---|---|
+| Traffic milestone: fps / 1% low | 58 / 55.2 | 29 / 28.1 |
+| Final: fps / 1% low / worst ms | 58 / 55.1 / 18.9 | 29 / 27.6 / 36.7 |
+| Final: worst draw calls / triangles | 269 / 495,520 | 241 / 425,972 |
+| During a race (8 s from the start line, `?perf`): fps / draw calls / triangles | 58 / 165 / 389k | 29 / 164 / 304k |
+
+Checks: type check, build, 90 unit and sim tests, 24 browser tests. A scripted driver finishes the route on an empty street in 54 s. The success screen and saved best were checked on a shortened two-checkpoint course.
+
+Not verified or known: no human has driven the mission, so the 90 s limit and bonuses are untuned; no real phone run of this version; spoken lines and jingles not heard; Marathi/Hinglish wording unchecked; scooter and dog models only seen at a distance; in one of five traffic seeds two vehicles graze for a few ticks at the junction turn (the shipped seed and the test seeds are clean).
 
 ## First real iPhone benchmark (2026-12-31)
 

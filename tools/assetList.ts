@@ -23,5 +23,6 @@ export const ASSETS: Record<string, Rules> = {
   "env-vadapav": { base: "ENV_VadaPavStall_A", budget: [12_000, 1_500, 300], materials: 8, collision: true },
   "env-props": { base: "", budget: [2_500, 900, 300], materials: 5 },
   "env-person": { base: "", budget: [1_500, 700, 350], materials: 1 },
+  "veh-traffic": { base: "", budget: [3_500, 1_800, 700], materials: 8 },
   "bld-kit": { base: "", budget: [2_500, 1_200, 500], materials: 10 },
 };

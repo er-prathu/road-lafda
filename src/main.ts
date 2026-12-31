@@ -2,6 +2,7 @@
 import cameraFile from "../content/camera.json";
 import vehicleFile from "../content/vehicles/hatchback.json";
 import { createEngineSound } from "./audio/engineSynth";
+import { createVoice } from "./audio/voice";
 import { ChaseCamera } from "./camera/chase";
 import { EventQueue } from "./core/events";
 import { FixedStepper, TICK } from "./core/loop";
@@ -27,6 +28,10 @@ import { streetTrack, STREET_ROADS, STREET_SPAWN } from "./world/street";
 import { addTrack, SPAWN, TEST_ROADS, testTrack } from "./world/testTrack";
 import { createRng } from "./core/rng";
 import { createSubtitles } from "./memes/reactions";
+import mission from "../content/missions/local-sutli.json";
+import { TimeTrial } from "./missions/timeTrial";
+import { createGates } from "./render/gate";
+import { createMissionUi } from "./ui/mission";
 import { buildAlive } from "./render/alive";
 import { TrafficBodies } from "./traffic/bodies";
 import { Pedestrian } from "./traffic/pedestrian";
@@ -74,7 +79,16 @@ async function start(root: HTMLElement): Promise<void> {
   const people = alive
     ? ALIVE.pedestrians.walkers.slice(0, ALIVE.pedestrians.count[tier.name]).map((w) => new Pedestrian(w.points, w.speed))
     : [];
-  const view = traffic ? await buildAlive(tier.lodScale, traffic, people) : null;
+  // Dogs wait on the footpath until there is a gap in the traffic.
+  const dogs = alive
+    ? ALIVE.dogs.crossings.slice(0, ALIVE.dogs.count[tier.name]).map((points) => new Pedestrian(points, ALIVE.dogs.speed, Infinity))
+    : [];
+  const onRoad: Pedestrian[] = [];
+  const view = traffic ? await buildAlive(tier.lodScale, traffic, people, dogs) : null;
+  // The time trial lives on the junction street; the benchmark runs without it.
+  const trial = traffic && !query.has("bench") ? new TimeTrial(mission) : null;
+  const gates = trial ? createGates(trial) : null;
+  if (gates) view!.group.add(gates.group);
   const street = view ?? (onStreet ? await buildStreet(tier.lodScale) : null);
   root.replaceChildren();
   const scene = new GameScene(root, track, config, tier, stress, model, street);
@@ -82,6 +96,8 @@ async function start(root: HTMLElement): Promise<void> {
   const hud = createHud(root, touchMode);
   const panel = createPanel(root, { vehicle: config, camera: cameraSettings }, () => vehicle.applyConfig());
   const sound = createEngineSound(config.drive.idleRpm);
+  const voice = createVoice();
+  let muted = false;
   const perf = createPerfOverlay(root, query.has("perf"));
   const perfKey = (e: KeyboardEvent) => {
     if (e.code === "F2") perf.toggle();
@@ -90,16 +106,48 @@ async function start(root: HTMLElement): Promise<void> {
   let paused = false;
   const actions = {
     camera: () => chase.toggle(), panel: () => panel.toggle(),
-    repair: () => vehicle.repair(), mute: () => sound.toggleMute(), perf: () => perf.toggle(),
+    repair: () => vehicle.repair(), mute: () => {
+      muted = sound.toggleMute();
+      if (muted) voice.stop();
+      return muted;
+    }, perf: () => perf.toggle(),
     pause: (value: boolean) => {
       paused = value;
       stepper.reset();
       sound.setPaused(value);
+      if (value) voice.stop();
     },
   };
   const input = createInput(actions, touchMode ? createTouch(root, actions) : null);
   const rng = createRng(Date.now());
-  const subtitles = alive ? createSubtitles(root, rng) : null;
+  // Meme sounds (a spoken line, or a jingle where the device has no voice for it) have their own switch.
+  const MEMES_KEY = "roadlafda.memeSounds";
+  let memeSounds = true;
+  try {
+    memeSounds = localStorage.getItem(MEMES_KEY) !== "0";
+  } catch {
+    // Private browsing: on for this visit.
+  }
+  const toggleMemes = () => {
+    memeSounds = !memeSounds;
+    try {
+      localStorage.setItem(MEMES_KEY, memeSounds ? "1" : "0");
+    } catch {
+      // The choice lasts for this visit only.
+    }
+    // A sample, so the switch can be heard.
+    if (!memeSounds) voice.stop();
+    else if (!muted && !voice.say({ text: "Ek number!", say: "एक नंबर!", lang: "mr" })) sound.meme("success");
+    return memeSounds;
+  };
+  const subtitles = alive ? createSubtitles(root, rng, (trigger, line) => {
+    if (memeSounds && !muted && !voice.say(line)) sound.meme(trigger);
+  }) : null;
+  events.on("vehicle.drift", (e) => {
+    if (e.phase !== "end") return;
+    trial?.drift(e.duration);
+    if (e.duration >= mission.bonus.driftSeconds) subtitles?.say("perfectDrift");
+  });
   events.on("vehicle.impact", (e) => {
     chase.shake(e.severity);
     sound.crash(e.severity);
@@ -118,13 +166,27 @@ async function start(root: HTMLElement): Promise<void> {
     player.dx = dx / length;
     player.dz = dz / length;
   };
-  let hornHeld = false, hornWait = 0, engines = 0;
+  let hornHeld = false, hornWait = 0, engines = 0, dogWait = 8;
+  /** One dog sets off across the road, well ahead of the car and only when no vehicle is near. */
+  const sendDog = () => {
+    for (const dog of dogs) {
+      const ahead = (dog.z - player.z) * player.dz;
+      if (!dog.resting || Math.abs(player.x) > 6 || ahead < 30 || ahead > 65 || !traffic!.quiet(dog.z, 22)) continue;
+      dog.go();
+      return true;
+    }
+    return false;
+  };
   /** Everything on the street that isn't the player's car, one tick before the car moves. */
   const liveTick = (horn: boolean) => {
     if (!traffic || !bodies) return;
     readPlayer();
-    traffic.tick(TICK, player);
+    onRoad.length = 0;
+    for (let i = 0; i < dogs.length; i++) if (Math.abs(dogs[i]!.x) < 5.4) onRoad.push(dogs[i]!);
+    traffic.tick(TICK, player, onRoad);
     for (let i = 0; i < people.length; i++) people[i]!.tick(TICK, player);
+    for (let i = 0; i < dogs.length; i++) dogs[i]!.tick(TICK, player);
+    if ((dogWait -= TICK) <= 0) dogWait = sendDog() ? 14 : 1;
     hornWait = Math.max(0, hornWait - TICK);
     if (horn && !hornHeld && hornWait === 0) {
       hornWait = 1.2;
@@ -132,12 +194,37 @@ async function start(root: HTMLElement): Promise<void> {
     }
     for (const event of traffic.events) {
       const a = traffic.agents[event.agent]!;
-      if (event.kind !== "nearMiss") sound.beep(1 - Math.hypot(a.x - player.x, a.z - player.z) / 40);
+      if (event.kind === "giveWay" || event.kind === "honkBack") sound.beep(1 - Math.hypot(a.x - player.x, a.z - player.z) / 40);
       subtitles?.say(event.kind);
+      if (event.kind === "nearMiss") trial?.nearMiss();
     }
     for (let i = 0; i < people.length; i++) if (people[i]!.dodged) subtitles?.say("dodged");
     bodies.tick(player);
   };
+  /** Start or restart: the same street, a mended car on the start line. */
+  const startTrial = () => {
+    if (!trial || !traffic) return;
+    traffic.restart(mission.start);
+    for (const person of people) person.reset();
+    for (const dog of dogs) dog.reset();
+    dogWait = 8;
+    vehicle.repair();
+    vehicle.reset({ ...mission.start, y: spawn.y });
+    paused = false;
+    stepper.reset();
+    trial.start();
+  };
+  const missionUi = trial ? createMissionUi(root, trial, {
+    start: startTrial, quit: () => trial.quit(), memes: toggleMemes,
+  }, memeSounds) : null;
+  const missionKey = (e: KeyboardEvent) => {
+    if (!trial || e.repeat) return;
+    if (e.code === "Enter") startTrial();
+    if (e.code === "Escape") trial.quit();
+    if (e.code === "KeyJ") missionUi?.setMemes(toggleMemes());
+  };
+  addEventListener("keydown", missionKey);
+
   const overlay = stress ? root.appendChild(Object.assign(document.createElement("pre"), { className: "stress" })) : null;
   let seconds = 0, frames = 0, slowest = Infinity;
 
@@ -186,10 +273,20 @@ async function start(root: HTMLElement): Promise<void> {
       const begin = performance.now();
       work.ticks++;
       drive = input.read(TICK, vehicle.state.speed, vehicle.state.gear);
+      if (trial?.holding) {
+        // Held on the start line. The handbrake, not the brake, which would select reverse.
+        drive.throttle = drive.brake = drive.steer = 0;
+        drive.nitro = drive.recover = false;
+        drive.handbrake = true;
+      }
       if (drive.horn && !hornHeld) sound.horn();
       liveTick(drive.horn);
       hornHeld = drive.horn;
       simulateTick(physics, vehicle, drive, events);
+      if (trial) {
+        const d = vehicle.state.damage;
+        trial.tick(TICK, vehicle.state.position.x, vehicle.state.position.z, d.front + d.rear + d.left + d.right);
+      }
       bodies?.postStep(TICK);
       view?.record();
       if (vehicle.state.position.y < -10) vehicle.reset(spawn);
@@ -208,6 +305,16 @@ async function start(root: HTMLElement): Promise<void> {
     scene.update(previous, current, stepper.alpha);
     view?.update(scene.position.x, scene.position.z, stepper.alpha);
     subtitles?.tick(paused ? 0 : dt);
+    if (trial) {
+      for (const cue of trial.cues) {
+        sound.cue(cue);
+        if (cue === "success" || cue === "failed") subtitles?.say(cue);
+      }
+      trial.cues.length = 0;
+      gates!.update();
+      readPlayer();
+      missionUi!.update(paused ? 0 : dt, player.x, player.z, player.dx, player.dz);
+    }
     if (traffic) {
       engines = 0;
       for (const a of traffic.agents) if (a.active) engines += Math.max(0, 1 - Math.hypot(a.x - player.x, a.z - player.z) / 30) * (0.3 + a.speed / 10);
@@ -262,15 +369,20 @@ async function start(root: HTMLElement): Promise<void> {
     stepper.reset();
     last = performance.now();
     sound.setPaused(document.hidden || paused);
+    if (document.hidden) voice.stop();
   });
 
   import.meta.hot?.dispose(() => {
     input.dispose();
     sound.dispose();
+    voice.dispose();
     scene.dispose();
     physics.dispose();
     removeEventListener("resize", resize);
     removeEventListener("keydown", perfKey);
+    removeEventListener("keydown", missionKey);
+    missionUi?.dispose();
+    gates?.dispose();
   });
 }
 

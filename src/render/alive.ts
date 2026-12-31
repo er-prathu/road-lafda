@@ -1,10 +1,11 @@
-/** Draws the living junction from its plan, and moves the rickshaws and the person each frame. */
+/** Draws the living junction from its plan, and moves the traffic and the people each frame. */
 import {
   BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
-  Quaternion, Vector3, type Object3D,
+  Quaternion, Vector3,
 } from "three";
 import type { Pedestrian } from "../traffic/pedestrian";
 import type { Traffic } from "../traffic/traffic";
+import { buildTrafficView } from "./traffic";
 import { ALIVE, PLAN } from "../world/alive";
 import { loadGlb } from "./assets";
 import { Batcher, casterMaterial } from "./batcher";
@@ -72,12 +73,12 @@ export interface AliveView {
   dispose(): void;
 }
 
-export async function buildAlive(lodScale: number, traffic: Traffic, walkers: Pedestrian[]): Promise<AliveView> {
-  const [kit, stall, rickshaw, tempo, props, person] =
-    await Promise.all(["bld-kit", "env-vadapav", "veh-rickshaw", "veh-tempo", "env-props", "env-person"].map(loadGlb));
+export async function buildAlive(lodScale: number, traffic: Traffic, walkers: Pedestrian[], dogs: Pedestrian[]): Promise<AliveView> {
+  const [kit, stall, rickshaw, tempo, props, person, moving] = await Promise.all(
+    ["bld-kit", "env-vadapav", "veh-rickshaw", "veh-tempo", "env-props", "env-person", "veh-traffic"].map(loadGlb));
   const group = new Group();
   const standIn = casterMaterial();
-  const owned: { dispose(): void }[] = [kit!, stall!, rickshaw!, tempo!, props!, person!, standIn];
+  const owned: { dispose(): void }[] = [kit!, stall!, rickshaw!, tempo!, props!, person!, moving!, standIn];
   const batch = new Batcher(kit!.root, lodScale < 1);
   const wall = wallMaterial(kit!.root)!;
 
@@ -157,20 +158,10 @@ export async function buildAlive(lodScale: number, traffic: Traffic, walkers: Pe
     owned.push(item);
   }
 
-  // Traffic: one detail-switching model each, wheels spinning at the near level.
-  const models = [
-    { root: rickshaw!.root, base: "VEH_Rickshaw", wheels: ["WheelF", "WheelRL", "WheelRR"], size: [1.4, 2.5], radius: 0.2 },
-    { root: tempo!.root, base: "VEH_Tempo", wheels: ["WheelFL", "WheelFR", "WheelRL", "WheelRR"], size: [1.65, 3.4], radius: 0.26 },
-  ] as const;
-  const movers = traffic.agents.map((agent) => {
-    const model = models[agent.kind]!;
-    const item = detailed(model.root, model.base, [...model.wheels], [model.size[0], model.size[1]], lodScale, standIn);
-    const wheels = model.wheels
-      .map((w) => item.lod.levels[0]!.object.getObjectByName(`${model.base}_${w}`)).filter((w): w is Object3D => !!w);
-    group.add(item.lod);
-    owned.push(item);
-    return { lod: item.lod, wheels, px: 0, pz: 0, pyaw: 0, x: 0, z: 0, yaw: 0, teleports: -1, spin: 0, radius: model.radius };
-  });
+  const vehicles = buildTrafficView(
+    { rickshaw: rickshaw!.root, tempo: tempo!.root, traffic: moving!.root }, traffic, dogs, lodScale, standIn);
+  group.add(vehicles.group);
+  owned.push(vehicles);
 
   // People: two instanced meshes (near and far) and one for the shadow patches, however many walk.
   const crowd = [0, 1].map((level) => {
@@ -195,20 +186,7 @@ export async function buildAlive(lodScale: number, traffic: Traffic, walkers: Pe
   const trail = walkers.map((w) => ({ x: w.x, z: w.z, px: w.x, pz: w.z }));
 
   const record = () => {
-    for (let i = 0; i < movers.length; i++) {
-      const m = movers[i]!, a = traffic.agents[i]!;
-      const jumped = a.teleports !== m.teleports;
-      m.teleports = a.teleports;
-      m.px = m.x;
-      m.pz = m.z;
-      m.pyaw = m.yaw;
-      m.x = a.x;
-      m.z = a.z;
-      m.yaw = Math.atan2(-a.dx, -a.dz);
-      if (jumped) [m.px, m.pz, m.pyaw] = [m.x, m.z, m.yaw];
-      m.spin += a.speed / 60 / m.radius;
-      m.lod.visible = a.active;
-    }
+    vehicles.record();
     for (let i = 0; i < walkers.length; i++) {
       const t = trail[i]!;
       t.px = t.x;
@@ -224,13 +202,7 @@ export async function buildAlive(lodScale: number, traffic: Traffic, walkers: Pe
     group,
     record,
     update(x, z, alpha) {
-      for (let i = 0; i < movers.length; i++) {
-        const m = movers[i]!;
-        const turnBy = Math.atan2(Math.sin(m.yaw - m.pyaw), Math.cos(m.yaw - m.pyaw));
-        m.lod.position.set(m.px + (m.x - m.px) * alpha, 0.02, m.pz + (m.z - m.pz) * alpha);
-        m.lod.rotation.y = m.pyaw + turnBy * alpha;
-        for (let w = 0; w < m.wheels.length; w++) m.wheels[w]!.rotation.x = -m.spin;
-      }
+      vehicles.update(x, z, alpha);
       let near = 0, far = 0;
       const influences = pose.morphTargetInfluences!;
       for (let i = 0; i < walkers.length; i++) {

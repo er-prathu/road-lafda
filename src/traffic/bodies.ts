@@ -8,12 +8,15 @@ import { GROUP, type Physics } from "../physics/world";
 import { KINDS, type Player, type Traffic } from "./traffic";
 
 const HEIGHT = 0.8, RECOVER = 4, HIDDEN = -50;
+/** Bodies further than this from the player are parked out of the way: nothing can touch them. */
+const NEAR = 60;
 
 export class TrafficBodies {
   private readonly bodies: RAPIER.RigidBody[];
   private readonly seen: number[];
   private readonly dynamic: boolean[];
   private readonly commanded: { x: number; z: number }[];
+  private readonly parked: boolean[];
   private readonly move = { x: 0, y: 0, z: 0 };
   private readonly turn = { x: 0, y: 0, z: 0, w: 1 };
 
@@ -29,12 +32,13 @@ export class TrafficBodies {
     this.seen = traffic.agents.map(() => -1);
     this.dynamic = traffic.agents.map(() => false);
     this.commanded = traffic.agents.map(() => ({ x: 0, z: 0 }));
+    this.parked = traffic.agents.map(() => false);
   }
 
   private place(i: number, instantly: boolean): void {
     const a = this.traffic.agents[i]!, body = this.bodies[i]!;
     this.move.x = a.x;
-    this.move.y = a.active ? HEIGHT : HIDDEN;
+    this.move.y = a.active && !this.parked[i] ? HEIGHT : HIDDEN;
     this.move.z = a.z;
     const half = Math.atan2(-a.dx, -a.dz) / 2;
     this.turn.y = Math.sin(half);
@@ -58,12 +62,14 @@ export class TrafficBodies {
   tick(player: Player): void {
     for (let i = 0; i < this.bodies.length; i++) {
       const a = this.traffic.agents[i]!, body = this.bodies[i]!;
-      if (a.teleports !== this.seen[i]) {
+      const far = a.hit === 0 && Math.hypot(a.x - player.x, a.z - player.z) > NEAR;
+      if (a.teleports !== this.seen[i] || far !== this.parked[i]) {
         this.seen[i] = a.teleports;
+        this.parked[i] = far;
         this.soften(i, false);
         this.place(i, true);
       }
-      if (!a.active || a.hit > 0) continue;
+      if (!a.active || far || a.hit > 0) continue;
       // Will the two outlines overlap within a few ticks?
       const rx = player.x - a.x + (player.vx - a.dx * a.speed) * TICK * 5;
       const rz = player.z - a.z + (player.vz - a.dz * a.speed) * TICK * 5;

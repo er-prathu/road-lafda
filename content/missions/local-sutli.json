@@ -1,0 +1,22 @@
+{
+  "note": "On the invented junction street. Checkpoints are circles in metres; the time limit comes from a scripted drive, not from human play.",
+  "id": "local-sutli",
+  "version": 1,
+  "name": "Local Sutli!",
+  "brief": "The last local is leaving. Hit every checkpoint before the clock runs out.",
+  "start": { "x": -2.5, "z": 86, "yaw": 0 },
+  "limit": 90,
+  "wreckedAt": 6,
+  "bonus": { "driftSeconds": 1.2, "drift": 1, "nearMiss": 0.5, "cap": 8 },
+  "checkpoints": [
+    { "x": -1.5, "z": 42, "r": 6 },
+    { "x": -24, "z": 0, "r": 5.5 },
+    { "x": -46, "z": 0, "r": 6 },
+    { "x": -14, "z": 0, "r": 5.5 },
+    { "x": 0, "z": -36, "r": 6 },
+    { "x": 0, "z": -82, "r": 7 },
+    { "x": 0, "z": -30, "r": 6 },
+    { "x": 24, "z": 0, "r": 5.5 },
+    { "x": 45, "z": 0, "r": 6 }
+  ]
+}

@@ -20,6 +20,7 @@ ASSETS = {  # module: GLB name
     "building_kit": "bld-kit",
     "props": "env-props",
     "person": "env-person",
+    "traffic": "veh-traffic",
 }
 
 

@@ -16,6 +16,9 @@ Items only people can settle. Don't mark one done without real feedback, and don
 | 10 | Drive the junction: traffic feels fair, horn and near misses are funny, nothing blocks the camera | Living street | Pending |
 | 11 | Listen to the horn and ambience | Living street | Pending |
 | 12 | A Marathi reader checks the lines in `content/memes/street.json` and the new signs | Living street | Pending |
+| 13 | Local Sutli: is 90 s fair, do the bonuses feel earned, are the checkpoints and arrow readable | Mission | Pending |
+| 14 | Traffic: indicators readable, surprises always avoidable, no unfair block | Living traffic | Pending |
+| 15 | Listen to the spoken lines and jingles on PC and iPhone; a fluent reader checks the new Marathi and Hinglish lines | Reactions | Pending |
 
 ## Technical checks already run (not human feedback)
 

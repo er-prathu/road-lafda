@@ -23,9 +23,28 @@ export class Pedestrian {
   private readonly path: Path;
   private readonly at: Sample = { x: 0, z: 0, dx: 0, dz: 0 };
 
-  constructor(points: number[], private readonly speed: number) {
+  /** `rest` is the wait at each end of the route; Infinity waits there until `go()`. */
+  constructor(points: number[], private readonly speed: number, private readonly rest = 2.5) {
     this.path = makePath(points);
+    if (rest === Infinity) this.pause = rest;
     this.update(0);
+  }
+
+  get resting(): boolean {
+    return this.pause > 0;
+  }
+
+  /** Back to the start of the route. */
+  reset(): void {
+    this.s = this.offX = this.offZ = this.phase = 0;
+    this.way = 1;
+    this.pause = this.rest === Infinity ? this.rest : 0;
+    this.walking = this.alarmed = this.dodged = false;
+    this.update(0);
+  }
+
+  go(): void {
+    this.pause = 0;
   }
 
   private update(moved: number): void {
@@ -73,7 +92,7 @@ export class Pedestrian {
         if (this.s >= this.path.total || this.s <= 0) {
           this.s = Math.max(0, Math.min(this.path.total, this.s));
           this.way = -this.way;
-          this.pause = 2.5;
+          this.pause = this.rest;
         }
       }
       this.walking = moved > 0;

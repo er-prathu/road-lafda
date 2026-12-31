@@ -113,6 +113,23 @@ export function createEngineSound(idleRpm: number) {
       parts.band.frequency.setTargetAtTime(boosting ? 2600 : 900, now, 0.05);
       parts.tyres.gain.setTargetAtTime(Math.min(0.25, slide * 0.4) + (boosting ? 0.12 : 0), now, 0.05);
     },
+    /** The race's beeps: countdown, go, checkpoint and bonus. */
+    cue(kind: string): void {
+      if (kind === "count") tone("square", 440, 440, 0.16, 0.12);
+      else if (kind === "go") tone("square", 880, 880, 0.4, 0.14);
+      else if (kind === "gate") {
+        tone("triangle", 660, 660, 0.09, 0.16);
+        tone("triangle", 990, 990, 0.14, 0.16, 0.09);
+      } else if (kind === "drift" || kind === "nearMiss") tone("sine", 900, 1500, 0.14, 0.1);
+    },
+    /** A short original jingle under a street reaction. */
+    meme(kind: string): void {
+      const notes = kind === "success" ? [523, 659, 784, 1047] : kind === "failed" ? [392, 370, 349, 262]
+        : kind === "crash" ? [440, 294] : kind === "perfectDrift" ? [587, 880, 1175] : kind === "nearMiss" ? [1175, 880] : [494, 622];
+      const long = kind === "success" || kind === "failed";
+      // Loud and bright enough to be heard over the engine, tyres and crash that set it off.
+      for (let i = 0; i < notes.length; i++) tone("square", notes[i]!, notes[i]!, long ? 0.24 : 0.14, 0.22, 0.25 + i * (long ? 0.2 : 0.13));
+    },
     crash(severity: number): void {
       if (!context || !parts) return;
       const source = context.createBufferSource();

@@ -3,7 +3,7 @@ import camera from "../../content/camera.json";
 import layout from "../../content/streets/alive.json";
 import { createRng } from "../../src/core/rng";
 import { Pedestrian } from "../../src/traffic/pedestrian";
-import { KINDS, Traffic, type Player } from "../../src/traffic/traffic";
+import { KINDS, Traffic, type Agent, type Player } from "../../src/traffic/traffic";
 import { BAY, buildPlan, DEPTH, distanceToSegment, inside, segmentsOf } from "../../src/world/streetPlan";
 
 const DT = 1 / 60;
@@ -48,6 +48,15 @@ describe("street plan", () => {
   });
 });
 
+/** Gap between two vehicle outlines, treating headings as along one of the two axes. Negative is an overlap. */
+const clearanceOf = (a: Agent, b: Agent) => {
+  const box = (o: Agent) => {
+    const k = KINDS[o.kind]!;
+    return Math.abs(o.dx) > 0.7 ? [k.halfLength, k.halfWidth] as const : [k.halfWidth, k.halfLength] as const;
+  };
+  return Math.max(Math.abs(a.x - b.x) - box(a)[0] - box(b)[0], Math.abs(a.z - b.z) - box(a)[1] - box(b)[1]);
+};
+
 describe("traffic", () => {
   it("keeps left: each lane's offset from the centre line is on its driver's left", () => {
     const t = traffic();
@@ -61,7 +70,7 @@ describe("traffic", () => {
 
   it("runs 30 minutes with no overlap and no permanent jam", () => {
     for (const seed of [1, 7, 99]) {
-      const t = traffic(7, seed);
+      const t = traffic(12, seed);
       let worst = Infinity, longest = 0;
       const moved = t.agents.map(() => 0), still = t.agents.map(() => 0);
       for (let i = 0; i < 30 * 60 * 60; i++) {
@@ -75,11 +84,11 @@ describe("traffic", () => {
         for (let j = 0; j < t.agents.length; j++) {
           for (let k = j + 1; k < t.agents.length; k++) {
             const a = t.agents[j]!, b = t.agents[k]!;
-            if (a.active && b.active) worst = Math.min(worst, Math.hypot(a.x - b.x, a.z - b.z));
+            if (a.active && b.active) worst = Math.min(worst, clearanceOf(a, b));
           }
         }
       }
-      expect(worst, `seed ${seed} closest centres`).toBeGreaterThan(1.3);
+      expect(worst, `seed ${seed} closest outlines`).toBeGreaterThan(0);
       expect(t.agents.some((a) => a.kind === 1)).toBe(true);
       expect(longest, `seed ${seed} longest wait`).toBeLessThan(40);
       for (const distance of moved) expect(distance).toBeGreaterThan(1000);
@@ -110,6 +119,59 @@ describe("traffic", () => {
     for (let i = 0; i < 900; i++) t.tick(DT, car);
     const nose = (car.x - a.x) * a.dx + (car.z - a.z) * a.dz - KINDS[0].halfLength;
     expect(nose).toBeGreaterThan(camera.distance + 1.5);
+  });
+
+  it("signals before it changes lane, and only where the road is straight", () => {
+    const t = traffic(12, 3);
+    let changes = 0;
+    const before = t.agents.map(() => 0);
+    for (let i = 0; i < 60 * 600; i++) {
+      t.tick(DT, AWAY);
+      t.agents.forEach((a, k) => {
+        if (a.signal > 0 && before[k] === 0) {
+          changes++;
+          expect(Math.abs(a.indicator)).toBe(1);
+          expect(Math.abs(a.x)).toBeLessThan(6);
+          expect(a.kind).not.toBe(3);
+        }
+        before[k] = a.signal;
+      });
+    }
+    expect(changes).toBeGreaterThan(20);
+  });
+
+  it("only surprises a moving player from a distance they can stop in", () => {
+    const t = traffic(12, 4);
+    let surprises = 0;
+    const car = player(-2.5, 80, 0, -10);
+    for (let i = 0; i < 60 * 900; i++) {
+      car.z = car.z < -80 ? 80 : car.z - 10 * DT;
+      t.tick(DT, car);
+      for (const e of t.events) {
+        if (e.kind !== "suddenStop" && e.kind !== "cutIn") continue;
+        surprises++;
+        expect(car.z - t.agents[e.agent]!.z).toBeGreaterThanOrEqual(10 * 1.2 + 12);
+      }
+    }
+    expect(surprises).toBeGreaterThan(2);
+  });
+
+  it("replays the same street after a restart", () => {
+    const t = traffic(9, 2);
+    const snapshot = () => t.agents.map((a) => [a.kind, a.x.toFixed(3), a.z.toFixed(3)]);
+    const first = snapshot();
+    for (let i = 0; i < 600; i++) t.tick(DT, AWAY);
+    t.restart(layout.spawn);
+    expect(snapshot()).toEqual(first);
+  });
+
+  it("stops for something small on the road", () => {
+    const t = traffic(1);
+    const a = t.agents[0]!;
+    const dog = { x: a.x + a.dx * 14, z: a.z + a.dz * 14 };
+    for (let i = 0; i < 600; i++) t.tick(DT, AWAY, [dog]);
+    expect(a.speed).toBeLessThan(0.2);
+    expect((dog.x - a.x) * a.dx + (dog.z - a.z) * a.dz).toBeGreaterThan(KINDS[a.kind]!.halfLength);
   });
 
   it("moves over for a horn from behind and honks back otherwise", () => {
