@@ -1,0 +1,9 @@
+.meme-panel { position: absolute; left: 10px; top: 42%; transform: translateY(-50%); z-index: 7; width: min(280px, 80vw); max-height: 56vh; overflow: auto; background: #10141cee; border: 1px solid #ffffff33; border-radius: 10px; padding: 6px 10px; font: 12px system-ui, sans-serif; color: #fff; }
+.meme-panel:not([open]) { width: auto; }
+.meme-panel summary { cursor: pointer; font-weight: 700; min-height: 24px; }
+.meme-panel label { display: grid; gap: 2px; margin: 6px 0; }
+.meme-panel input, .meme-panel select { max-width: 100%; }
+.meme-panel ul { list-style: none; margin: 0; padding: 0; }
+.meme-panel li { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.meme-panel li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meme-panel button { min-width: 36px; min-height: 32px; }

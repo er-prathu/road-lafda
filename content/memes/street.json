@@ -1,56 +1,56 @@
 {
   "note": "Original lines. Marathi and Hinglish wording has not been checked by a fluent reader.",
   "giveWay": [
-    { "id": "give.01", "lang": "mr", "say": "जा बाबा जा, तुझा ही रोड आहे!", "text": "Ja baba ja, tujha hi road aahe!", "translation": "Go on then, it's your road!" },
-    { "id": "give.02", "lang": "hi", "say": "इतनी जल्दी? शादी है क्या?", "text": "Itni jaldi? Shaadi hai kya?", "translation": "Such a rush? Is it a wedding?" },
-    { "id": "give.03", "lang": "mr", "text": "घे भावा, निघ पुढे!", "translation": "There you go, brother, get ahead!" },
-    { "id": "give.04", "lang": "hi", "say": "साइड दे दिया, अब आशीर्वाद भी चाहिए?", "text": "Side de diya, ab aashirwad bhi chahiye?", "translation": "I moved over. You want a blessing too?" }
+    { "id": "give.01", "text": "Ja baba ja, tujha hi road aahe!", "translation": "Go on then, it's your road!" },
+    { "id": "give.02", "text": "Itni jaldi? Shaadi hai kya?", "translation": "Such a rush? Is it a wedding?" },
+    { "id": "give.03", "text": "घे भावा, निघ पुढे!", "translation": "There you go, brother, get ahead!" },
+    { "id": "give.04", "text": "Side de diya, ab aashirwad bhi chahiye?", "translation": "I moved over. You want a blessing too?" }
   ],
   "honkBack": [
-    { "id": "honk.01", "lang": "hi", "say": "हॉर्न मेरे पास भी है!", "text": "Horn mere paas bhi hai!", "translation": "I've got a horn too!" },
-    { "id": "honk.02", "lang": "mr", "text": "वाजव वाजव, रस्ता मोठा होणार नाही!", "translation": "Honk all you like, the road won't get wider!" },
-    { "id": "honk.03", "lang": "hi", "say": "बजाने से मीटर नहीं रुकता।", "text": "Bajane se meter nahi rukta.", "translation": "Honking doesn't stop my meter." },
-    { "id": "honk.04", "lang": "mr", "text": "आलो आलो, उडून येऊ का?", "translation": "Coming, coming. Should I fly?" }
+    { "id": "honk.01", "text": "Horn mere paas bhi hai!", "translation": "I've got a horn too!" },
+    { "id": "honk.02", "text": "वाजव वाजव, रस्ता मोठा होणार नाही!", "translation": "Honk all you like, the road won't get wider!" },
+    { "id": "honk.03", "text": "Bajane se meter nahi rukta.", "translation": "Honking doesn't stop my meter." },
+    { "id": "honk.04", "text": "आलो आलो, उडून येऊ का?", "translation": "Coming, coming. Should I fly?" }
   ],
   "nearMiss": [
-    { "id": "near.05", "lang": "mr", "say": "थोडक्यात वाचला!", "text": "Thodkyat vachla!", "translation": "That was close!" },
-    { "id": "near.01", "lang": "hi", "say": "अरे मिरर तो छोड़ दे!", "text": "Arre mirror toh chhod de!", "translation": "Hey, leave me my mirror!" },
-    { "id": "near.02", "lang": "mr", "text": "बघून चालव भावा!", "translation": "Drive carefully, brother!" },
-    { "id": "near.03", "lang": "hi", "say": "एक इंच और, और रिश्ता पक्का था।", "text": "Ek inch aur, aur rishta pakka tha.", "translation": "One inch more and we'd have been family." },
-    { "id": "near.04", "lang": "hi", "say": "पेंट को किस करके निकल गया!", "text": "Paint ko kiss karke nikal gaya!", "translation": "You kissed my paint on the way past!" }
+    { "id": "near.05", "text": "Thodkyat vachla!", "translation": "That was close!" },
+    { "id": "near.01", "text": "Arre mirror toh chhod de!", "translation": "Hey, leave me my mirror!" },
+    { "id": "near.02", "text": "बघून चालव भावा!", "translation": "Drive carefully, brother!" },
+    { "id": "near.03", "text": "Ek inch aur, aur rishta pakka tha.", "translation": "One inch more and we'd have been family." },
+    { "id": "near.04", "text": "Paint ko kiss karke nikal gaya!", "translation": "You kissed my paint on the way past!" }
   ],
   "crash": [
-    { "id": "crash.05", "lang": "mr", "say": "अरे भाऊ, काय करतोय!", "text": "Arey bhau, kay kartoy!", "translation": "Hey brother, what are you doing!" },
-    { "id": "crash.01", "lang": "hi", "say": "भाई ई एम आई अभी बाकी है!", "text": "Bhai EMI abhi baaki hai!", "translation": "Bro, the loan isn't paid off yet!" },
-    { "id": "crash.02", "lang": "mr", "text": "झालं! आता भांडण सुरू.", "translation": "That's it. Now the argument begins." },
-    { "id": "crash.03", "lang": "hi", "say": "ब्रेक नाम की भी चीज़ होती है।", "text": "Brake naam ki bhi cheez hoti hai.", "translation": "There's also a thing called a brake." },
-    { "id": "crash.04", "lang": "mr", "text": "बंपर गेला, इज्जत पण गेली.", "translation": "There goes the bumper, and your reputation." }
+    { "id": "crash.05", "text": "Arey bhau, kay kartoy!", "translation": "Hey brother, what are you doing!" },
+    { "id": "crash.01", "text": "Bhai EMI abhi baaki hai!", "translation": "Bro, the loan isn't paid off yet!" },
+    { "id": "crash.02", "text": "झालं! आता भांडण सुरू.", "translation": "That's it. Now the argument begins." },
+    { "id": "crash.03", "text": "Brake naam ki bhi cheez hoti hai.", "translation": "There's also a thing called a brake." },
+    { "id": "crash.04", "text": "बंपर गेला, इज्जत पण गेली.", "translation": "There goes the bumper, and your reputation." }
   ],
   "suddenStop": [
-    { "id": "stop.01", "lang": "hi", "say": "अचानक ब्रेक! पैसेंजर दिखा क्या?", "text": "Achanak brake! Passenger dikha kya?", "translation": "Sudden brakes! Did you spot a passenger?" },
-    { "id": "stop.02", "lang": "mr", "text": "थांबला रस्त्यातच, घर आहे का तुझं?", "translation": "Stopped right in the road. Is it your house?" }
+    { "id": "stop.01", "text": "Achanak brake! Passenger dikha kya?", "translation": "Sudden brakes! Did you spot a passenger?" },
+    { "id": "stop.02", "text": "थांबला रस्त्यातच, घर आहे का तुझं?", "translation": "Stopped right in the road. Is it your house?" }
   ],
   "cutIn": [
-    { "id": "cut.01", "lang": "hi", "say": "इंडिकेटर दिया, मतलब परमिशन मिल गई?", "text": "Indicator diya, matlab permission mil gayi?", "translation": "You indicated, so that's permission?" },
-    { "id": "cut.02", "lang": "mr", "text": "घुसला! बघ कसा घुसला!", "translation": "Look at that, squeezing right in!" }
+    { "id": "cut.01", "text": "Indicator diya, matlab permission mil gayi?", "translation": "You indicated, so that's permission?" },
+    { "id": "cut.02", "text": "घुसला! बघ कसा घुसला!", "translation": "Look at that, squeezing right in!" }
   ],
   "perfectDrift": [
-    { "id": "drift.01", "lang": "mr", "say": "हवा आहे भावाची!", "text": "Hawa aahe bhavachi!", "translation": "Brother's got style!" },
-    { "id": "drift.02", "lang": "mr", "text": "टायर रडला, पण मजा आली!", "translation": "The tyres cried, but what fun!" },
-    { "id": "drift.03", "lang": "hi", "say": "सीधा चलना मना है क्या?", "text": "Seedha chalna mana hai kya?", "translation": "Is driving straight banned?" }
+    { "id": "drift.01", "text": "Hawa aahe bhavachi!", "translation": "Brother's got style!" },
+    { "id": "drift.02", "text": "टायर रडला, पण मजा आली!", "translation": "The tyres cried, but what fun!" },
+    { "id": "drift.03", "text": "Seedha chalna mana hai kya?", "translation": "Is driving straight banned?" }
   ],
   "success": [
-    { "id": "win.01", "lang": "mr", "say": "एक नंबर!", "text": "Ek number!", "translation": "Top class!" },
-    { "id": "win.02", "lang": "mr", "text": "पोहोचलास रे! लोकल पण खुश.", "translation": "You made it! Even the local is pleased." }
+    { "id": "win.01", "text": "Ek number!", "translation": "Top class!" },
+    { "id": "win.02", "text": "पोहोचलास रे! लोकल पण खुश.", "translation": "You made it! Even the local is pleased." }
   ],
   "failed": [
-    { "id": "lost.01", "lang": "mr", "say": "भाऊ, लोकल सुटली!", "text": "Bhau, local sutli!", "translation": "Brother, the local has left!" },
-    { "id": "lost.02", "lang": "mr", "text": "पुढची लोकल बघ आता.", "translation": "Better watch for the next one." }
+    { "id": "lost.01", "text": "Bhau, local sutli!", "translation": "Brother, the local has left!" },
+    { "id": "lost.02", "text": "पुढची लोकल बघ आता.", "translation": "Better watch for the next one." }
   ],
   "dodged": [
-    { "id": "dodge.01", "lang": "mr", "text": "अरे! डोळे उघडे ठेव!", "translation": "Hey! Keep your eyes open!" },
-    { "id": "dodge.02", "lang": "hi", "say": "फुटपाथ है, रेस ट्रैक नहीं!", "text": "Footpath hai, race track nahi!", "translation": "It's a footpath, not a race track!" },
-    { "id": "dodge.03", "lang": "hi", "say": "आज पैर बच गए, शुक्र है।", "text": "Aaj pair bach gaye, shukar hai.", "translation": "My feet survived today, thankfully." },
-    { "id": "dodge.04", "lang": "mr", "text": "लायसन्स कुठून घेतलंस रे?", "translation": "Where did you get your licence?" }
+    { "id": "dodge.01", "text": "अरे! डोळे उघडे ठेव!", "translation": "Hey! Keep your eyes open!" },
+    { "id": "dodge.02", "text": "Footpath hai, race track nahi!", "translation": "It's a footpath, not a race track!" },
+    { "id": "dodge.03", "text": "Aaj pair bach gaye, shukar hai.", "translation": "My feet survived today, thankfully." },
+    { "id": "dodge.04", "text": "लायसन्स कुठून घेतलंस रे?", "translation": "Where did you get your licence?" }
   ]
 }

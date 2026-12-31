@@ -2,7 +2,8 @@
 import cameraFile from "../content/camera.json";
 import vehicleFile from "../content/vehicles/hatchback.json";
 import { createEngineSound } from "./audio/engineSynth";
-import { createVoice } from "./audio/voice";
+import { createMemeLibrary } from "./audio/memeLibrary";
+import { createMemePanel } from "./ui/memePanel";
 import { ChaseCamera } from "./camera/chase";
 import { EventQueue } from "./core/events";
 import { FixedStepper, TICK } from "./core/loop";
@@ -27,7 +28,7 @@ import { Vehicle } from "./vehicle/vehicle";
 import { streetTrack, STREET_ROADS, STREET_SPAWN } from "./world/street";
 import { addTrack, SPAWN, TEST_ROADS, testTrack } from "./world/testTrack";
 import { createRng } from "./core/rng";
-import { createSubtitles } from "./memes/reactions";
+import { createSubtitles, TRIGGERS } from "./memes/reactions";
 import mission from "../content/missions/local-sutli.json";
 import { TimeTrial } from "./missions/timeTrial";
 import { createGates } from "./render/gate";
@@ -96,7 +97,7 @@ async function start(root: HTMLElement): Promise<void> {
   const hud = createHud(root, touchMode);
   const panel = createPanel(root, { vehicle: config, camera: cameraSettings }, () => vehicle.applyConfig());
   const sound = createEngineSound(config.drive.idleRpm);
-  const voice = createVoice();
+  const memes = createMemeLibrary(sound, Math.random);
   let muted = false;
   const perf = createPerfOverlay(root, query.has("perf"));
   const perfKey = (e: KeyboardEvent) => {
@@ -108,19 +109,19 @@ async function start(root: HTMLElement): Promise<void> {
     camera: () => chase.toggle(), panel: () => panel.toggle(),
     repair: () => vehicle.repair(), mute: () => {
       muted = sound.toggleMute();
-      if (muted) voice.stop();
+      if (muted) memes.stop();
       return muted;
     }, perf: () => perf.toggle(),
     pause: (value: boolean) => {
       paused = value;
       stepper.reset();
       sound.setPaused(value);
-      if (value) voice.stop();
+      if (value) memes.stop();
     },
   };
   const input = createInput(actions, touchMode ? createTouch(root, actions) : null);
   const rng = createRng(Date.now());
-  // Meme sounds (a spoken line, or a jingle where the device has no voice for it) have their own switch.
+  // Recorded meme dialogue has its own switch, on top of the sound setting.
   const MEMES_KEY = "roadlafda.memeSounds";
   let memeSounds = true;
   try {
@@ -135,14 +136,13 @@ async function start(root: HTMLElement): Promise<void> {
     } catch {
       // The choice lasts for this visit only.
     }
-    // A sample, so the switch can be heard.
-    if (!memeSounds) voice.stop();
-    else if (!muted && !voice.say({ text: "Ek number!", say: "एक नंबर!", lang: "mr" })) sound.meme("success");
+    if (!memeSounds) memes.stop();
     return memeSounds;
   };
   const subtitles = alive ? createSubtitles(root, rng, (trigger, line) => {
-    if (memeSounds && !muted && !voice.say(line)) sound.meme(trigger);
+    if (memeSounds && !muted) memes.react(trigger, line.id);
   }) : null;
+  const memePanel = alive && query.has("dev") ? createMemePanel(root, memes, TRIGGERS) : null;
   events.on("vehicle.drift", (e) => {
     if (e.phase !== "end") return;
     trial?.drift(e.duration);
@@ -369,13 +369,14 @@ async function start(root: HTMLElement): Promise<void> {
     stepper.reset();
     last = performance.now();
     sound.setPaused(document.hidden || paused);
-    if (document.hidden) voice.stop();
+    if (document.hidden) memes.stop();
   });
 
   import.meta.hot?.dispose(() => {
     input.dispose();
     sound.dispose();
-    voice.dispose();
+    memes.stop();
+    memePanel?.dispose();
     scene.dispose();
     physics.dispose();
     removeEventListener("resize", resize);

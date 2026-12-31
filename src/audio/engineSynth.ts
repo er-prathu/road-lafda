@@ -4,17 +4,21 @@ export function createEngineSound(idleRpm: number) {
   let parts: ReturnType<typeof build> | null = null;
   let muted = false;
   let paused = false;
+  let clip: AudioBufferSourceNode | null = null;
 
   const build = (ctx: AudioContext) => {
     const master = ctx.createGain();
     master.gain.value = muted ? 0 : 0.6;
     master.connect(ctx.destination);
 
+    // Engine and tyres go through `bed`, which drops while dialogue plays.
+    const bed = ctx.createGain();
+    bed.connect(master);
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
     const engine = ctx.createGain();
     engine.gain.value = 0;
-    filter.connect(engine).connect(master);
+    filter.connect(engine).connect(bed);
     const oscillators = (["sawtooth", "square"] as const).map((type) => {
       const osc = ctx.createOscillator();
       osc.type = type;
@@ -34,7 +38,7 @@ export function createEngineSound(idleRpm: number) {
     band.Q.value = 2;
     const tyres = ctx.createGain();
     tyres.gain.value = 0;
-    source.connect(band).connect(tyres).connect(master);
+    source.connect(band).connect(tyres).connect(bed);
     source.start();
     // Distant town noise, silent until a street asks for it.
     const town = ctx.createBiquadFilter();
@@ -43,7 +47,7 @@ export function createEngineSound(idleRpm: number) {
     const hum = ctx.createGain();
     hum.gain.value = 0;
     source.connect(town).connect(hum).connect(master);
-    return { master, filter, engine, oscillators, noise, band, tyres, hum };
+    return { master, bed, filter, engine, oscillators, noise, band, tyres, hum };
   };
 
   const unlock = () => {
@@ -74,6 +78,15 @@ export function createEngineSound(idleRpm: number) {
     osc.stop(start + seconds + 0.05);
   };
   let chirp = 3, farHorn = 6;
+  const duck = (level: number, seconds: number) => {
+    if (context && parts) parts.bed.gain.setTargetAtTime(level, context.currentTime, seconds);
+  };
+  const stopClip = () => {
+    const playing = clip;
+    clip = null;
+    playing?.stop();
+    duck(1, 0.2);
+  };
 
   return {
     /** The player's two-note horn. */
@@ -122,14 +135,31 @@ export function createEngineSound(idleRpm: number) {
         tone("triangle", 990, 990, 0.14, 0.16, 0.09);
       } else if (kind === "drift" || kind === "nearMiss") tone("sine", 900, 1500, 0.14, 0.1);
     },
-    /** A short original jingle under a street reaction. */
-    meme(kind: string): void {
-      const notes = kind === "success" ? [523, 659, 784, 1047] : kind === "failed" ? [392, 370, 349, 262]
-        : kind === "crash" ? [440, 294] : kind === "perfectDrift" ? [587, 880, 1175] : kind === "nearMiss" ? [1175, 880] : [494, 622];
-      const long = kind === "success" || kind === "failed";
-      // Loud and bright enough to be heard over the engine, tyres and crash that set it off.
-      for (let i = 0; i < notes.length; i++) tone("square", notes[i]!, notes[i]!, long ? 0.24 : 0.14, 0.22, 0.25 + i * (long ? 0.2 : 0.13));
+    /** Null until the first tap or key has started the audio, or if the bytes are not audio. */
+    async decode(bytes: ArrayBuffer): Promise<AudioBuffer | null> {
+      try {
+        return (await context?.decodeAudioData(bytes)) ?? null;
+      } catch {
+        return null;
+      }
     },
+    /** One dialogue clip at a time, with the engine turned down under it. */
+    playClip(buffer: AudioBuffer): void {
+      if (!context || !parts) return;
+      stopClip();
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(parts.master);
+      source.onended = () => {
+        if (clip !== source) return;
+        clip = null;
+        duck(1, 0.2);
+      };
+      duck(0.3, 0.05);
+      source.start();
+      clip = source;
+    },
+    stopClip,
     crash(severity: number): void {
       if (!context || !parts) return;
       const source = context.createBufferSource();
@@ -153,6 +183,7 @@ export function createEngineSound(idleRpm: number) {
     },
     dispose(): void {
       for (const type of gestures) removeEventListener(type, unlock);
+      clip = null;
       void context?.close();
       context = parts = null;
     },

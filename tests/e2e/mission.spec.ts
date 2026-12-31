@@ -58,28 +58,3 @@ for (const viewport of [{ width: 874, height: 360 }, { width: 402, height: 720 }
     await page.close();
   });
 }
-
-test("a reaction is spoken with an Indian voice when the device has one", async ({ page }) => {
-  // Stand-in voices: test browsers ship none, and nothing can listen to the output anyway.
-  await page.addInitScript(() => {
-    const spoken: string[] = [];
-    Object.assign(window, { spoken });
-    Object.defineProperty(window, "speechSynthesis", {
-      value: {
-        getVoices: () => [{ lang: "hi-IN", name: "test" }],
-        speak: (u: { text: string }) => u.text && spoken.push(u.text),
-        cancel() {},
-      },
-    });
-    Object.assign(window, { SpeechSynthesisUtterance: class { constructor(public text: string) {} } });
-  });
-  const errors = watch(page);
-  await page.goto("/?alive");
-  await page.locator("#speed").waitFor();
-  await page.keyboard.down("KeyW");
-  await page.waitForTimeout(1500);
-  await page.keyboard.down("KeyA"); // into the shopfronts
-  await expect.poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken), { timeout: 15_000 })
-    .toContain("अरे भाऊ, काय करतोय!");
-  expect(errors).toEqual([]);
-});

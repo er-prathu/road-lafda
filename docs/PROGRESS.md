@@ -10,13 +10,21 @@
 2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
 3. Public build: https://er-prathu.github.io/road-lafda/ (`da1d8bd`; add `?alive`). All four pages loaded without errors (2026-12-31).
 
+## Recorded meme audio (2026-12-31, not committed or published)
+
+- Browser speech and the synthesised jingles are removed. A moment plays a recording if one is available, otherwise the subtitle alone. `content/memes/clips.json` lists shipped clips and is **empty**: no recording is cleared yet.
+- Rules: 8 s between clips (this includes race results), 30 s before the same clip repeats, engine and tyres drop to 30% under dialogue, one clip at a time, M / J / pause stop it. A file name starting with a line id (`crash.05 …mp3`) plays only with that subtitle.
+- `?alive&dev` opens the "Meme audio" panel: import MP3/WAV per event (kept in this browser only, never uploaded), preview, remove.
+- `RoadLafdaMemes.ts`, mentioned in the request, was not found on the PC, so it is not integrated.
+- Checks: type check, build, 94 unit and sim tests, 25 browser tests (with a generated test tone). Not heard with a real recording or on a real phone.
+
 ## Living traffic and "Local Sutli!" (2026-12-31, `da1d8bd`, published)
 
 Asked for: enrich the invented junction and add the first mission. The real map stays pending and external playtesting stays incomplete.
 
 - Traffic: cars, a bus, scooters with riders, rickshaws and tempos (12 high / 9 phone / 5 low). Lane changes and overtaking behind blinking indicators, pull-overs, sudden stops with hazards and scooter cut-ins (only well ahead of a moving player), dogs crossing when the road is quiet. Instanced car/bus/scooter drawing, far vehicles not drawn, far bodies parked.
 - Time trial: `?alive`, "Local Sutli!" button or Enter. 9 checkpoints, 3-2-1, 90 s limit, drift (-1 s, 1.2 s slide) and near-miss (-0.5 s) credits up to 8 s, failure on time or a battered car, result screen, instant restart (same street each run), best time in `localStorage`. Free drive is unchanged; Esc or Quit returns to it.
-- Reactions: event-driven with per-kind cooldowns, signature line first; lines are spoken by the device's Hindi/Marathi (or Indian English) voice through the browser's speech engine (`audio/voice.ts`), with a synthesised jingle where no such voice exists; switch with the on-screen button or J. No recordings. Speech not yet heard on any device.
+- Reactions: event-driven subtitles with per-kind cooldowns, signature line first.
 - Reusable for the real map: `missions/timeTrial.ts` and `memes/reactions.ts` take plain numbers and events; traffic takes route polylines (junction size and lane-change limits in `traffic.ts` are still specific to this street).
 
 | Measure (headless Edge on the PC) | Desktop 1080p | Phone-sized (simulated) |

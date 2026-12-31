@@ -1,12 +1,12 @@
 /**
  * Event-driven subtitle reactions from the street, with cooldowns and no quick repeats. A first slice of
- * MEME_ENGINE.md: text only, plus an optional synthesised jingle chosen by the owner.
+ * MEME_ENGINE.md: text, plus a recording if the owner has one for the moment.
  */
 import lines from "../../content/memes/street.json";
 
 export type Trigger = "giveWay" | "honkBack" | "nearMiss" | "crash" | "dodged" | "suddenStop" | "cutIn" |
   "perfectDrift" | "success" | "failed";
-export interface Line { id: string; lang: string; text: string; say?: string; translation: string }
+export interface Line { id: string; text: string; translation: string }
 
 /** Higher wins the screen. */
 const PRIORITY: Record<Trigger, number> = {
@@ -19,6 +19,7 @@ const COOLDOWN: Record<Trigger, number> = {
   nearMiss: 9, giveWay: 8, honkBack: 6, dodged: 8, suddenStop: 12, cutIn: 12, perfectDrift: 10, crash: 6,
   success: 0, failed: 0,
 };
+export const TRIGGERS = Object.keys(PRIORITY) as Trigger[];
 const GAP = 4, SHOWN = 2.6, REMEMBER = 8;
 
 /** Chooses what to say, or nothing. Free of the DOM so it can be tested. */

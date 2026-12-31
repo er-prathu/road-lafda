@@ -1,0 +1,4 @@
+{
+  "note": "Recordings shipped with the game. Only add a file that is cleared for public use: put it in public/assets/audio/memes/, list it here with who recorded it and its licence, and record it in docs/ASSET_MANIFEST.md. Imported clips are not listed here; they stay in the player's browser.",
+  "clips": []
+}

@@ -22,7 +22,7 @@ npm run dev
 
 Open http://localhost:5173 to drive, or http://localhost:5173/map.html for the Panvel map.
 
-**Driving:** WASD or arrows; Space handbrake; Shift nitro; S or down at a stop reverses; on `?alive`, Enter starts the Local Sutli time trial, Esc quits it and J toggles meme sounds; hold R to reset onto the road; B repair; C camera; M sound; F1 tuning panel. A gamepad works too.
+**Driving:** WASD or arrows; Space handbrake; Shift nitro; S or down at a stop reverses; on `?alive`, Enter starts the Local Sutli time trial, Esc quits it and J toggles meme sounds; `?alive&dev` imports and previews meme audio; hold R to reset onto the road; B repair; C camera; M sound; F1 tuning panel. A gamepad works too.
 
 **Phone controls:** arrows or a slider on the left; drift, nitro, brake and gas on the right. Slide your thumb from gas to nitro or drift. Stop and keep holding brake to reverse. The pause button has repair, sound, steering mode and auto acceleration.
 
