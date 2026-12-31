@@ -18,7 +18,9 @@
     "map:build": "uv run --directory pipeline python -m roadlafda_map build panvel",
     "map:test": "uv run --directory pipeline pytest -q",
     "assets:build": "node tools/build-assets.ts",
-    "assets:check": "node tools/build-assets.ts --check"
+    "assets:check": "node tools/build-assets.ts --check",
+    "memes:add": "node tools/memeImport.ts",
+    "memes:find": "vite --open /tools/meme-discovery/"
   },
   "devDependencies": {
     "@gltf-transform/core": "4.5.1",

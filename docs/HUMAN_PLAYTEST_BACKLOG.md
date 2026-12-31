@@ -18,7 +18,7 @@ Items only people can settle. Don't mark one done without real feedback, and don
 | 12 | A Marathi reader checks the lines in `content/memes/street.json` and the new signs | Living street | Pending |
 | 13 | Local Sutli: is 90 s fair, do the bonuses feel earned, are the checkpoints and arrow readable | Mission | Pending |
 | 14 | Traffic: indicators readable, surprises always avoidable, no unfair block | Living traffic | Pending |
-| 15 | Record or source cleared clips, then listen on PC and iPhone (balance against the engine); a fluent reader checks the new Marathi and Hinglish lines | Reactions | Pending |
+| 15 | Listen to the ten AI voice samples on PC and iPhone: Marathi pronunciation, the lower voice on the near miss, level against the engine; name the generating tool and check its terms before publishing; a fluent reader checks the new Marathi and Hinglish lines | Reactions | Pending |
 
 ## Technical checks already run (not human feedback)
 

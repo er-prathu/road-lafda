@@ -10,6 +10,23 @@
 2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
 3. Public build: https://er-prathu.github.io/road-lafda/ (`8784541`; add `?alive`, or `?alive&dev` for the clip panel). All four pages loaded without errors (2026-12-31).
 
+## Ten recorded lines bundled (2026-12-31, publication approved by the user)
+
+- `public/assets/audio/memes/` holds ten AI-generated samples (two fictional voices), one per reaction event; WAV masters, the pack's manifest and notes are in `audio-source/memes/`. The other 23 lines are subtitle-only.
+- First approved for local testing only; the user then approved committing, pushing and publishing them (2026-12-31). The generating tool and its terms are still not recorded.
+- Mixing: preloaded and decoded at the first tap or key, voice gain 1.4, engine and tyres down 30% under dialogue, one clip at a time, 8 s cooldown (mission results skip it), 30 s repeat rule, subtitle held for the length of the line, pause and restart cut it off.
+- `?alive&dev` has "Trigger as in game" and a ▶ per clip.
+- Checks: 101 unit and sim tests, 38 browser tests (all ten events through the game's reaction path, mute, meme switch, restart, pause, missing file); mission completion on a shortened course; all ten files load under `/road-lafda/`. A real collision was driven; the other events were triggered from the panel. Not heard by a person in game, and no real iPhone or Safari run.
+
+## Meme discovery tool (2026-12-31, developer only)
+
+- `npm run memes:find` opens `/tools/meme-discovery/` on the dev server. It searches the metadata of `sleeping-ai/MemeEffect-382K` through Hugging Face's search API; no audio or dataset download. It is not in the production build.
+- Flow: search, filter, shortlist, record permission, export the approved manifest, then `npm run memes:add -- <manifest> <audio folder>` copies your own cleared files into the game.
+- **Rights:** the dataset is CC BY-NC-ND 4.0 for research and does not clear the recordings in it (film, TV and real people's voices are common). Nothing is approved without written permission from the owner.
+- One live run: 650 unique sounds after excluding 212 explicit and 349 music records; 79 pass the default Indian/8 s filters; very few match a gameplay category (crash 1, near miss 1, failed 2, completed 1, the rest 0).
+- Exclusion uses the dataset flags plus a word list, so listen before trusting a clip. `RoadLafdaMemes.ts` was never found; cleared audio goes into `content/memes/clips.json`.
+- Overtaking, traffic jam, police, nitro and wrong direction have no game event yet.
+
 ## Recorded meme audio (2026-12-31, `8784541`, published)
 
 - Browser speech and the synthesised jingles are removed. A moment plays a recording if one is available, otherwise the subtitle alone. `content/memes/clips.json` lists shipped clips and is **empty**: no recording is cleared yet.

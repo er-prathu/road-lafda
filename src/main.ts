@@ -28,7 +28,7 @@ import { Vehicle } from "./vehicle/vehicle";
 import { streetTrack, STREET_ROADS, STREET_SPAWN } from "./world/street";
 import { addTrack, SPAWN, TEST_ROADS, testTrack } from "./world/testTrack";
 import { createRng } from "./core/rng";
-import { createSubtitles, TRIGGERS } from "./memes/reactions";
+import { createSubtitles, isResult, TRIGGERS } from "./memes/reactions";
 import mission from "../content/missions/local-sutli.json";
 import { TimeTrial } from "./missions/timeTrial";
 import { createGates } from "./render/gate";
@@ -116,7 +116,10 @@ async function start(root: HTMLElement): Promise<void> {
       paused = value;
       stepper.reset();
       sound.setPaused(value);
-      if (value) memes.stop();
+      if (value) {
+        memes.stop();
+        subtitles?.clear();
+      }
     },
   };
   const input = createInput(actions, touchMode ? createTouch(root, actions) : null);
@@ -139,10 +142,12 @@ async function start(root: HTMLElement): Promise<void> {
     if (!memeSounds) memes.stop();
     return memeSounds;
   };
-  const subtitles = alive ? createSubtitles(root, rng, (trigger, line) => {
-    if (memeSounds && !muted) memes.react(trigger, line.id);
-  }) : null;
-  const memePanel = alive && query.has("dev") ? createMemePanel(root, memes, TRIGGERS) : null;
+  const audible = () => memeSounds && !muted;
+  const subtitles = alive ? createSubtitles(root, rng,
+    (trigger, line) => (audible() ? memes.react(trigger, line.id, isResult(trigger)) : 0),
+    (trigger, lineId) => audible() && memes.has(trigger, lineId, isResult(trigger))) : null;
+  if (alive) void memes.preload();
+  const memePanel = subtitles && query.has("dev") ? createMemePanel(root, memes, TRIGGERS, (t) => subtitles.say(t)) : null;
   events.on("vehicle.drift", (e) => {
     if (e.phase !== "end") return;
     trial?.drift(e.duration);
@@ -204,6 +209,8 @@ async function start(root: HTMLElement): Promise<void> {
   /** Start or restart: the same street, a mended car on the start line. */
   const startTrial = () => {
     if (!trial || !traffic) return;
+    memes.stop();
+    subtitles?.clear();
     traffic.restart(mission.start);
     for (const person of people) person.reset();
     for (const dog of dogs) dog.reset();
@@ -369,7 +376,10 @@ async function start(root: HTMLElement): Promise<void> {
     stepper.reset();
     last = performance.now();
     sound.setPaused(document.hidden || paused);
-    if (document.hidden) memes.stop();
+    if (document.hidden) {
+      memes.stop();
+      subtitles?.clear();
+    }
   });
 
   import.meta.hot?.dispose(() => {

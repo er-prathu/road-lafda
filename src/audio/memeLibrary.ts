@@ -29,6 +29,22 @@ export function createMemeLibrary(output: Output, rng: () => number) {
   let clips = bundled;
   /** Bumped by `stop`, so a clip still loading does not start after a pause or mute. */
   let turn = 0;
+  const now = () => performance.now() / 1000;
+
+  /** Fetches at once and decodes as soon as the audio starts, so a moment plays without delay. */
+  const load = async (list: readonly MemeClip[]) => {
+    await Promise.all(list.map(async (clip) => {
+      if (buffers.has(clip.key)) return;
+      try {
+        const decoded = await output.decode(await clip.bytes());
+        if (!decoded) throw new Error("not audio");
+        buffers.set(clip.key, decoded);
+      } catch {
+        console.warn(`Meme clip ${clip.name} could not be loaded; its line stays text only.`);
+      }
+    }));
+  };
+  const loaded = () => clips.filter((c) => buffers.has(c.key));
 
   const reload = async () => {
     try {
@@ -40,8 +56,8 @@ export function createMemeLibrary(output: Output, rng: () => number) {
     } catch {
       // No storage (private browsing): shipped clips only.
     }
+    void load(clips);
   };
-  void reload();
 
   /** Plays one clip now. False if it cannot be read or decoded. */
   const play = async (clip: MemeClip): Promise<boolean> => {
@@ -63,10 +79,17 @@ export function createMemeLibrary(output: Output, rng: () => number) {
   return {
     list: (): readonly MemeClip[] => clips,
     play,
-    /** For a gameplay moment; stays quiet when nothing suitable is ready. */
-    react(event: string, lineId: string): void {
-      const clip = picker.pick(clips, event, lineId, performance.now() / 1000);
-      if (clip) void play(clip);
+    /** Call once where reactions are used. */
+    preload: reload,
+    has: (event: string, lineId: string, urgent: boolean): boolean => picker.has(loaded(), event, lineId, now(), urgent),
+    /** For a gameplay moment. Returns the seconds of dialogue started, 0 when staying quiet. */
+    react(event: string, lineId: string, urgent: boolean): number {
+      const clip = picker.pick(loaded(), event, lineId, now(), urgent);
+      if (!clip) return 0;
+      const buffer = buffers.get(clip.key)!;
+      turn++;
+      output.playClip(buffer);
+      return buffer.duration;
     },
     /** Returns the names that were refused: not MP3 or WAV, not audio, or not storable. */
     async add(event: string, files: Iterable<File>): Promise<string[]> {

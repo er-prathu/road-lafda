@@ -5,6 +5,9 @@ export function createEngineSound(idleRpm: number) {
   let muted = false;
   let paused = false;
   let clip: AudioBufferSourceNode | null = null;
+  let started: () => void = () => {};
+  /** Settles once the first tap or key has created the audio context. */
+  const ready = new Promise<void>((done) => (started = done));
 
   const build = (ctx: AudioContext) => {
     const master = ctx.createGain();
@@ -14,6 +17,10 @@ export function createEngineSound(idleRpm: number) {
     // Engine and tyres go through `bed`, which drops while dialogue plays.
     const bed = ctx.createGain();
     bed.connect(master);
+    // Plain gain for dialogue: no filtering, and clips play at their own speed and pitch.
+    const voice = ctx.createGain();
+    voice.gain.value = 1.4;
+    voice.connect(master);
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
     const engine = ctx.createGain();
@@ -47,13 +54,14 @@ export function createEngineSound(idleRpm: number) {
     const hum = ctx.createGain();
     hum.gain.value = 0;
     source.connect(town).connect(hum).connect(master);
-    return { master, bed, filter, engine, oscillators, noise, band, tyres, hum };
+    return { master, bed, voice, filter, engine, oscillators, noise, band, tyres, hum };
   };
 
   const unlock = () => {
     if (!context) {
       context = new AudioContext();
       parts = build(context);
+      started();
     }
     if (context.state !== "running" && !paused) void context.resume();
   };
@@ -135,8 +143,9 @@ export function createEngineSound(idleRpm: number) {
         tone("triangle", 990, 990, 0.14, 0.16, 0.09);
       } else if (kind === "drift" || kind === "nearMiss") tone("sine", 900, 1500, 0.14, 0.1);
     },
-    /** Null until the first tap or key has started the audio, or if the bytes are not audio. */
+    /** Waits for the audio to start. Null if the bytes are not audio. */
     async decode(bytes: ArrayBuffer): Promise<AudioBuffer | null> {
+      await ready;
       try {
         return (await context?.decodeAudioData(bytes)) ?? null;
       } catch {
@@ -149,13 +158,13 @@ export function createEngineSound(idleRpm: number) {
       stopClip();
       const source = context.createBufferSource();
       source.buffer = buffer;
-      source.connect(parts.master);
+      source.connect(parts.voice);
       source.onended = () => {
         if (clip !== source) return;
         clip = null;
         duck(1, 0.2);
       };
-      duck(0.3, 0.05);
+      duck(0.7, 0.08); // engine and tyres down by 30%
       source.start();
       clip = source;
     },

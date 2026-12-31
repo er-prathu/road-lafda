@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Road Lafda meme discovery (developer only)</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 0 auto; max-width: 980px; padding: 14px; background: #11141a; color: #e8e8e8; }
+    a { color: #ffb84d; }
+    button, input, select { font: inherit; background: #1b202a; color: inherit; border: 1px solid #ffffff33; border-radius: 6px; padding: 4px 8px; }
+    button { cursor: pointer; }
+    fieldset { border: 1px solid #ffffff22; border-radius: 8px; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    label { display: grid; gap: 2px; }
+    label.check { display: flex; gap: 4px; align-items: center; }
+    input[type=number] { width: 80px; }
+    article { border: 1px solid #ffffff22; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+    article h3 { margin: 0 0 4px; font-size: 15px; }
+    .meta { color: #a8b0bd; font-size: 12px; }
+    .warn { color: #ffd166; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 6px; }
+    .row input[type=text] { width: 190px; }
+  </style>
+</head>
+<body>
+  <h1>Meme discovery <small class="meta">developer only, not part of the game</small></h1>
+  <p class="warn">Nothing found here is cleared. The dataset is CC BY-NC-ND 4.0 for non-commercial research, and that gives no right to the recordings in it: many come from films, shows and real people. Listen on the sound's page, and approve a clip only with written permission from whoever owns it.</p>
+
+  <fieldset>
+    <legend>Search</legend>
+    <label>Your words (blank runs the Indian and gameplay keyword sets)<input type="text" id="query" size="36"></label>
+    <label>Pages per keyword<input type="number" id="pages" min="1" max="5" value="1"></label>
+    <button id="search" type="button">Search</button>
+    <button id="stop" type="button" disabled>Stop</button>
+    <span id="status" role="status"></span>
+  </fieldset>
+
+  <fieldset id="filters">
+    <legend>Filter</legend>
+    <label>Category<select id="category"></select></label>
+    <label>Min seconds<input type="number" id="minSeconds" step="0.1" min="0"></label>
+    <label>Max seconds<input type="number" id="maxSeconds" step="0.5" min="0"></label>
+    <label>Min plays<input type="number" id="minPlays" step="100" min="0"></label>
+    <label>Min relevance<input type="number" id="minRelevance" min="0"></label>
+    <label>Sort<select id="sort"><option value="relevance">Relevance</option><option value="popularity">Popularity</option></select></label>
+    <label class="check"><input type="checkbox" id="indianOnly">Indian only</label>
+    <label class="check"><input type="checkbox" id="hideThirdParty">Hide likely film, TV or real people</label>
+  </fieldset>
+
+  <h2>Shortlist (<span id="favCount">0</span>)</h2>
+  <div class="row">
+    <button id="export" type="button">Export approved manifest</button>
+    <button id="backup" type="button">Back up shortlist</button>
+    <label>Restore shortlist<input type="file" id="restore" accept=".json,application/json"></label>
+  </div>
+  <div id="favourites"></div>
+
+  <h2>Results (<span id="resultCount">0</span>)</h2>
+  <div id="results"></div>
+  <script type="module" src="./ui.ts"></script>
+</body>
+</html>

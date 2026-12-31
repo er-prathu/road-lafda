@@ -19,5 +19,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "content", "tools/*.ts", "*.config.ts"]
+  "include": ["src", "tests", "content", "tools/*.ts", "tools/meme-discovery/*.ts", "*.config.ts"]
 }

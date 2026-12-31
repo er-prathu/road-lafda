@@ -20,10 +20,12 @@ const COOLDOWN: Record<Trigger, number> = {
   success: 0, failed: 0,
 };
 export const TRIGGERS = Object.keys(PRIORITY) as Trigger[];
+/** Mission results speak over everything else. */
+export const isResult = (trigger: Trigger): boolean => trigger === "success" || trigger === "failed";
 const GAP = 4, SHOWN = 2.6, REMEMBER = 8;
 
 /** Chooses what to say, or nothing. Free of the DOM so it can be tested. */
-export function createPicker(rng: () => number) {
+export function createPicker(rng: () => number, voiced: (trigger: Trigger, lineId: string) => boolean = () => false) {
   const recent: string[] = [];
   const spoke = new Map<Trigger, number>();
   let clock = 0, last = -Infinity, lastPriority = 0;
@@ -39,7 +41,9 @@ export function createPicker(rng: () => number) {
       if (rng() >= (CHANCE[trigger] ?? 1)) return null;
       const all: Line[] = lines[trigger];
       const fresh = all.filter((l) => !recent.includes(l.id));
-      const from = fresh.length ? fresh : all;
+      // A line with a recording ready to play beats one that would only be read.
+      const recorded = all.filter((l) => voiced(trigger, l.id));
+      const from = recorded.length ? recorded : fresh.length ? fresh : all;
       // The first time, the signature line; after that, anything not heard lately.
       const line = before === undefined ? all[0]! : from[Math.floor(rng() * from.length)]!;
       recent.push(line.id);
@@ -52,8 +56,13 @@ export function createPicker(rng: () => number) {
   };
 }
 
-export function createSubtitles(container: HTMLElement, rng: () => number, spoken: (trigger: Trigger, line: Line) => void) {
-  const picker = createPicker(rng);
+export function createSubtitles(
+  container: HTMLElement, rng: () => number,
+  /** Plays the line's recording if there is one, and returns its length in seconds. */
+  spoken: (trigger: Trigger, line: Line) => number,
+  voiced: (trigger: Trigger, lineId: string) => boolean,
+) {
+  const picker = createPicker(rng, voiced);
   const box = document.createElement("div");
   box.className = "subtitle";
   box.setAttribute("role", "status");
@@ -61,19 +70,27 @@ export function createSubtitles(container: HTMLElement, rng: () => number, spoke
   const text = document.createElement("b"), translation = document.createElement("small");
   box.append(text, translation);
   container.append(box);
-  let left = 0;
+  let left = 0, speaking = 0;
   return {
     say(trigger: Trigger): void {
+      // While someone is talking their words stay on screen; only a result may cut in.
+      if (speaking > 0 && !isResult(trigger)) return;
       const line = picker.pick(trigger);
       if (!line) return;
       text.textContent = line.text;
       translation.textContent = line.translation;
       box.hidden = false;
-      left = SHOWN;
-      spoken(trigger, line);
+      speaking = spoken(trigger, line);
+      left = Math.max(SHOWN, speaking + 0.3);
+    },
+    /** For pause and restart, where the recording is cut off too. */
+    clear(): void {
+      box.hidden = true;
+      left = speaking = 0;
     },
     tick(dt: number): void {
       picker.tick(dt);
+      if (speaking > 0) speaking -= dt;
       if (left > 0 && (left -= dt) <= 0) box.hidden = true;
     },
   };

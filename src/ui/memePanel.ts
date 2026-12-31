@@ -2,7 +2,9 @@
 import type { MemeLibrary } from "../audio/memeLibrary";
 import "./memePanel.css";
 
-export function createMemePanel(container: HTMLElement, library: MemeLibrary, events: readonly string[]) {
+export function createMemePanel<E extends string>(
+  container: HTMLElement, library: MemeLibrary, events: readonly E[], fire: (event: E) => void,
+) {
   const root = document.createElement("details");
   root.className = "meme-panel";
   const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text = "") => {
@@ -11,10 +13,18 @@ export function createMemePanel(container: HTMLElement, library: MemeLibrary, ev
     parent.append(out);
     return out;
   };
-  add("summary", root, "Meme audio");
+  const summary = add("summary", root, "Meme audio");
+  // Or the keys after opening the panel would stay in it instead of driving.
+  summary.addEventListener("click", () => summary.blur());
   const picker = add("label", root, "Event ");
   const select = add("select", picker);
   for (const event of events) add("option", select, event);
+  const trigger = add("button", root, "Trigger as in game");
+  trigger.type = "button";
+  trigger.addEventListener("click", () => {
+    trigger.blur();
+    fire(select.value as E);
+  });
   const chooser = add("label", root, "Import MP3 or WAV ");
   const input = add("input", chooser);
   input.type = "file";

@@ -1,4 +1,65 @@
 {
   "note": "Recordings shipped with the game. Only add a file that is cleared for public use: put it in public/assets/audio/memes/, list it here with who recorded it and its licence, and record it in docs/ASSET_MANIFEST.md. Imported clips are not listed here; they stay in the player's browser.",
-  "clips": []
+  "clips": [
+    {
+      "event": "crash",
+      "file": "crash.05.mp3",
+      "recordedBy": "AI-generated, fictional voice (passenger); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "nearMiss",
+      "file": "near.05.mp3",
+      "recordedBy": "AI-generated, fictional voice (passenger); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "perfectDrift",
+      "file": "drift.01.mp3",
+      "recordedBy": "AI-generated, fictional voice (passenger); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "success",
+      "file": "win.01.mp3",
+      "recordedBy": "AI-generated, fictional voice (passenger); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "failed",
+      "file": "lost.01.mp3",
+      "recordedBy": "AI-generated, fictional voice (passenger); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "honkBack",
+      "file": "honk.01.mp3",
+      "recordedBy": "AI-generated, fictional voice (road user); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "giveWay",
+      "file": "give.01.mp3",
+      "recordedBy": "AI-generated, fictional voice (road user); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "suddenStop",
+      "file": "stop.01.mp3",
+      "recordedBy": "AI-generated, fictional voice (road user); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "cutIn",
+      "file": "cut.01.mp3",
+      "recordedBy": "AI-generated, fictional voice (road user); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    },
+    {
+      "event": "dodged",
+      "file": "dodge.01.mp3",
+      "recordedBy": "AI-generated, fictional voice (road user); not a human recording",
+      "licence": "Approved by the user for publication with the game (2026-12-31); generating tool and its terms not recorded"
+    }
+  ]
 }

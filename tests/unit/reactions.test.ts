@@ -31,6 +31,36 @@ describe("reactions", () => {
   });
 });
 
+describe("recorded lines", () => {
+  it("lets a mission result skip the global cooldown but not the repeat rule", () => {
+    const p = createClipPicker(() => 0);
+    const clips = [{ key: "c", name: "crash.05.mp3", event: "crash" }, { key: "l", name: "lost.01.mp3", event: "failed" }];
+    expect(p.pick(clips, "crash", "crash.05", 0)).not.toBeNull();
+    expect(p.has(clips, "failed", "lost.01", 1)).toBe(false);
+    expect(p.pick(clips, "failed", "lost.01", 1, true)?.key).toBe("l");
+    expect(p.pick(clips, "failed", "lost.01", 20, true)).toBeNull(); // heard 19 s ago
+  });
+
+  it("prefers a line that has a recording over one that would only be read", () => {
+    let ready = true;
+    const p = createPicker(() => 0.99, (_, id) => ready && id === "crash.05");
+    expect(p.pick("crash")?.id).toBe("crash.05");
+    p.tick(7);
+    expect(p.pick("crash")?.id).toBe("crash.05");
+    ready = false;
+    p.tick(7);
+    expect(p.pick("crash")?.id).not.toBe("crash.05");
+  });
+
+  it("ships the ten first lines, one per event, each named for its subtitle", () => {
+    const listed = shipped.clips as { event: string; file: string }[];
+    expect(listed.map((c) => `${c.file}:${c.event}`).sort()).toEqual([
+      "crash.05.mp3:crash", "cut.01.mp3:cutIn", "dodge.01.mp3:dodged", "drift.01.mp3:perfectDrift", "give.01.mp3:giveWay",
+      "honk.01.mp3:honkBack", "lost.01.mp3:failed", "near.05.mp3:nearMiss", "stop.01.mp3:suddenStop", "win.01.mp3:success",
+    ]);
+  });
+});
+
 describe("meme clips", () => {
   const clip = (name: string, event = "crash") => ({ key: name, name, event });
 
