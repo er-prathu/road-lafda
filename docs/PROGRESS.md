@@ -1,16 +1,16 @@
 # Progress
 
 **Current milestone:** Living street: performance pass and first slice (`?alive`), Phase 1 gate still pending
-**Status:** Committed, pushed and published (`12c7815`), including reset-to-road, the reverse button, the crowd, goods tempo and draw-call trims. **First real iPhone benchmark done (2026-12-31). Living traffic and the Local Sutli time trial are built locally, not committed or published**
+**Status:** Committed, pushed and published (`12c7815`), including reset-to-road, the reverse button, the crowd, goods tempo and draw-call trims. **First real iPhone benchmark done (2026-12-31). Living traffic, the Local Sutli time trial and spoken reactions are committed, pushed and published (`da1d8bd`)**
 **Last updated:** 2026-12-30
 
 ## Next action
 
 1. On the iPhone, same Wi-Fi: `http://192.168.0.122:4173/?alive&bench` (60 s), `?alive&bench=900` (15 min, for heat). Tap "Copy results" and send them. `?alive&perf` shows the live read-out.
 2. Human checks are in `HUMAN_PLAYTEST_BACKLOG.md`. **Phase 2 map work stays blocked** until the Phase 1 gate passes.
-3. Public build: https://er-prathu.github.io/road-lafda/ (`12c7815`; add `?alive`). All four pages loaded without errors (2026-12-30).
+3. Public build: https://er-prathu.github.io/road-lafda/ (`da1d8bd`; add `?alive`). All four pages loaded without errors (2026-12-31).
 
-## Living traffic and "Local Sutli!" (2026-12-31, not committed or published)
+## Living traffic and "Local Sutli!" (2026-12-31, `da1d8bd`, published)
 
 Asked for: enrich the invented junction and add the first mission. The real map stays pending and external playtesting stays incomplete.
 
